@@ -46,6 +46,19 @@ class CreateBookingTest extends Pneukarnik_REST_Test_Case {
 		$this->assertNotContains( '09:30', $this->free_starts( $this->service, self::MONDAY ) );
 	}
 
+	public function test_filled_honeypot_looks_booked_but_creates_nothing(): void {
+		$this->capture_mails();
+		Pneukarnik_Rate_Limit::save_limit( Pneukarnik_Rate_Limit::CREATE, 1 );
+
+		$response = $this->book( $this->service, self::MONDAY, '09:00', [ Pneukarnik_Booking::HONEYPOT => 'https://spam.example' ] );
+
+		$this->assertSame( 201, $response->get_status() );
+		$this->assertStringNotContainsString( '/rezervace/potvrzeni/', $response->get_data()['confirmation_url'] );
+		$this->assertContains( '09:00', $this->free_starts( $this->service, self::MONDAY ), 'Termín zůstal volný' );
+		$this->assertSame( [], $this->mails );
+		$this->assertSame( 201, $this->book( $this->service, self::MONDAY, '09:00' )->get_status(), 'Robot limit nevyčerpá' );
+	}
+
 	public function test_confirmation_token_finds_termin_service_and_plate(): void {
 		$url = $this->book( $this->service, self::MONDAY, '09:00', [ 'plate' => '1ab2345' ] )->get_data()['confirmation_url'];
 		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );

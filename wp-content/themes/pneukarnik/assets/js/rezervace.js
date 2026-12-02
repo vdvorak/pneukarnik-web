@@ -647,6 +647,7 @@ function init() {
 			stored_wheels: !uskladnena.hidden && values.get('stored_wheels') === '1',
 			consent_gdpr: values.get('consent_gdpr') === '1',
 			consent_offers: values.get('consent_offers') === '1',
+			website: values.get('website') ?? '',
 		};
 		setSending(true);
 		let leaving = false;

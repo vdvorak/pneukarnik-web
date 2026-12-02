@@ -581,7 +581,7 @@ a.ikona-info:hover,button.ikona-info:hover{background:var(--brand-primary);color
 .poptavka__volby{display:flex;flex-wrap:wrap;gap:10px 28px}
 .poptavka__volby .zaskrtavaci{font-size:16px;color:var(--text-body)}
 .poptavka__kontakt{margin:-8px 0 0}
-.poptavka__past{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.poptavka__past,.rezervace__past{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .poptavka__zasady{margin:0;font-size:14px;color:var(--text-muted)}
 .poptavka__zasady a{font-weight:700}
 .poptavka__odeslat{display:flex;flex-direction:column;gap:12px}

@@ -40,6 +40,9 @@ class Pneukarnik_Booking {
 		'note'            => 1000,
 	];
 
+	/** Skryté pole rezervačního formuláře proti robotům: člověk ho nevidí a nevyplní. */
+	public const HONEYPOT = 'website';
+
 	/**
 	 * Smí Zákazníci rezervovat online? Provozovatel to vypíná v Nastavení.
 	 * Zrušení odkazem z e‑mailu funguje i při vypnutí.

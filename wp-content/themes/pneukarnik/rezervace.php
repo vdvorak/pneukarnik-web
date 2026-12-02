@@ -228,6 +228,11 @@ get_header();
 									<span id="napoveda-zapamatovat"><?php esc_html_e( 'Uloží se jen v tomto prohlížeči, příště je nebudete vyplňovat znovu.', 'pneukarnik' ); ?></span>
 								</span>
 							</div>
+							<?php // Past na roboty: člověk pole nevidí, robot ho vyplní a Rezervace nevznikne. ?>
+							<p class="rezervace__past" aria-hidden="true">
+								<label for="rez-<?php echo esc_attr( Pneukarnik_Booking::HONEYPOT ); ?>"><?php esc_html_e( 'Web', 'pneukarnik' ); ?></label>
+								<input id="rez-<?php echo esc_attr( Pneukarnik_Booking::HONEYPOT ); ?>" type="text" name="<?php echo esc_attr( Pneukarnik_Booking::HONEYPOT ); ?>" tabindex="-1" autocomplete="off">
+							</p>
 							<p class="rezervace__zapomenout">
 								<button type="button" id="rez-zapomenout" hidden><?php esc_html_e( 'Smazat uložené údaje', 'pneukarnik' ); ?></button>
 								<span id="rez-zapomenuto" aria-live="polite"></span>

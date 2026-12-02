@@ -9,7 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * POST /wp-json/pneukarnik/v1/bookings
  *
  * Při vypnutých online rezervacích 503 booking.disabled se zprávou Provozovatele,
- * po vyčerpání limitu IP 429 booking.rate_limited (viz Pneukarnik_Rate_Limit).
+ * po vyčerpání limitu IP 429 booking.rate_limited (viz Pneukarnik_Rate_Limit). S vyplněným skrytým
+ * polem Pneukarnik_Booking::HONEYPOT 201 jen s odkazem na Úvod, Rezervace nevznikne.
  */
 class Pneukarnik_Rest_Bookings {
 
@@ -55,6 +56,12 @@ class Pneukarnik_Rest_Bookings {
 		$data = $request->get_json_params();
 		if ( ! is_array( $data ) ) {
 			$data = [];
+		}
+
+		// Vyplněné skryté pole = robot: tváří se jako vytvořená, nic nevznikne, nic neodejde, limit se nečerpá.
+		$honeypot = $data[ Pneukarnik_Booking::HONEYPOT ] ?? '';
+		if ( ! is_scalar( $honeypot ) || '' !== trim( (string) $honeypot ) ) {
+			return new WP_REST_Response( [ 'confirmation_url' => home_url( '/' ) ], 201 );
 		}
 
 		$result = Pneukarnik_Booking::create( $data );
