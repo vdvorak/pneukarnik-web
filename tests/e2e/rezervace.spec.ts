@@ -45,6 +45,7 @@ test.beforeAll(async ({ browser, request }) => {
 		duration: 30,
 		bookable: true,
 		askStoredWheels: true,
+		bring: ['E2E Klíč od zámku kol'],
 	});
 	await page.close();
 
@@ -64,12 +65,11 @@ test('Zákazník si z detailu Služby zarezervuje Termín, uvidí potvrzení a p
 
 	await expect(page.getByLabel('Služba')).toHaveValue(String(serviceId));
 	await pickDay(page, date);
-	await pickTime(page, '8:00–9:00');
+	await pickTime(page, '8:00');
 	await page.getByLabel('Jméno nebo firma').fill(customer.name);
 	await page.getByLabel('Telefon').fill(customer.phone);
 	await page.getByLabel('E‑mail', { exact: true }).fill(customer.email);
 	await page.getByLabel('SPZ').fill(customer.plate);
-	await page.getByLabel('Značka a model').fill('Škoda Fabia');
 	await page.getByLabel(/Souhlasím se zpracováním/).check();
 	// Nabídky a připomínky jen se souhlasem.
 	const offers = page.getByLabel('Posílat mi e‑mailem připomínku přezutí před sezónou a vaše akce.');
@@ -103,15 +103,19 @@ test('Zákazník si z detailu Služby zarezervuje Termín, uvidí potvrzení a p
 	expect((await request.get(`/wp-json/pneukarnik/v1/confirmation/calendar?token=${'0'.repeat(64)}`)).status()).toBe(404);
 });
 
-test('Zákazník přidá další Službu a Termín trvá součet Délek', async ({ page }) => {
+test('Zákazník přidá další Službu, Délka je součet Délek a souhrn doplní, co si vzít s sebou', async ({ page }) => {
 	await page.goto('/rezervace/');
 	await page.getByLabel('Služba', { exact: true }).selectOption(String(serviceId));
 	await page.getByRole('button', { name: '+ přidat další službu' }).click();
 	const extra = page.getByLabel('Další služba');
 	await expect(extra.locator(`option[value="${serviceId}"]`)).toBeDisabled();
+	const bring = page.locator('.souhrn--bok [data-souhrn-s-sebou]');
+	await expect(bring.getByText('E2E Klíč od zámku kol')).toHaveCount(0);
 	await extra.selectOption(String(extraId));
+	await expect(page.locator('[data-souhrn-delka]').first()).toHaveText('90 min');
+	await expect(bring.getByRole('listitem').filter({ hasText: 'E2E Klíč od zámku kol' })).toBeVisible(); // Co si vzít s sebou podle vybraných Služeb.
 	await pickDay(page, upcomingWeekday(4));
-	await pickTime(page, '8:00–9:30');
+	await pickTime(page, '8:00');
 	await page.getByLabel('Jméno nebo firma').fill(customer.name);
 	await page.getByLabel('Telefon').fill(customer.phone);
 	await page.getByLabel('E‑mail', { exact: true }).fill(customer.email);
@@ -129,7 +133,7 @@ test('Formulář bez údajů ukáže chyby u polí', async ({ page }) => {
 	await page.goto(`/rezervace/`);
 	await page.getByLabel('Služba').selectOption(String(serviceId));
 	await pickDay(page, upcomingWeekday(1));
-	await pickTime(page, '9:00–10:00');
+	await pickTime(page, '9:00');
 	await page.getByRole('button', { name: 'Rezervovat' }).click();
 
 	await expect(page.getByText('Vyplňte jméno nebo firmu.')).toBeVisible();
@@ -158,7 +162,7 @@ test('Den a Termín jdou vybrat klávesnicí a souhrn ukáže Služby s Délkou 
 	await day.focus();
 	await page.keyboard.press('Enter');
 	await expect(day).toHaveAttribute('aria-pressed', 'true');
-	const slot = page.getByRole('button', { name: '8:00–9:30', exact: true });
+	const slot = page.getByRole('button', { name: '8:00', exact: true });
 	await slot.focus();
 	await page.keyboard.press('Space');
 	await expect(slot).toHaveAttribute('aria-pressed', 'true');
@@ -196,7 +200,7 @@ test('Když Termín mezitím někdo obsadí, formulář to řekne a nabídne zby
 	await page.goto(`/rezervace/`);
 	await page.getByLabel('Služba').selectOption(String(serviceId));
 	await pickDay(page, date);
-	await pickTime(page, '10:00–11:00');
+	await pickTime(page, '10:00');
 	await page.getByLabel('Jméno nebo firma').fill(customer.name);
 	await page.getByLabel('Telefon').fill(customer.phone);
 	await page.getByLabel('E‑mail', { exact: true }).fill(customer.email);
@@ -207,8 +211,8 @@ test('Když Termín mezitím někdo obsadí, formulář to řekne a nabídne zby
 	await page.getByRole('button', { name: 'Rezervovat' }).click();
 
 	await expect(page.getByRole('alert')).toContainText('si mezitím rezervoval někdo jiný');
-	await expect(page.getByRole('button', { name: '10:00–11:00', exact: true })).toHaveCount(0);
-	await expect(page.getByRole('button', { name: '9:00–10:00', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: '10:00', exact: true })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: '9:00', exact: true })).toBeVisible();
 });
 
 test('Ze souběžných požadavků o stejný Termín uspěje právě jeden', async ({ request }) => {
@@ -306,7 +310,7 @@ test('V Sezóně jde online i autoservis a leasingové přezutí až od leasingo
 		await expect(page.getByText('Přezutí musí předem schválit leasingová společnost.')).toBeVisible();
 		await expect(page.locator(`[data-date="${first}"]`)).toBeEnabled(); // Leasingové období platí jen pro přezutí.
 
-		await page.getByLabel('Služba', { exact: true }).selectOption({ label: `${seasonalTitle} (600\u00a0Kč)` }); // Výběr ukazuje i cenu.
+		await page.getByLabel('Služba', { exact: true }).selectOption({ label: seasonalTitle });
 		await expect(page.locator(`[data-date="${first}"]`)).toBeDisabled();
 		await expect(page.getByText(/Vozidla na leasing přezouváme v podzimní sezóně od/)).toBeVisible();
 		await page.getByLabel('Vozidlo je na leasing').uncheck();
@@ -314,7 +318,7 @@ test('V Sezóně jde online i autoservis a leasingové přezutí až od leasingo
 		await page.getByLabel('Vozidlo je na leasing').check();
 
 		await pickDay(page, leasingFrom);
-		await pickTime(page, '8:00–9:00');
+		await pickTime(page, '8:00');
 		await page.getByLabel('Kola mám uskladněná u vás').check();
 		await page.getByLabel('Leasingová společnost').fill('E2E Leasing');
 		await page.getByLabel('Jméno nebo firma').fill(customer.name);
@@ -388,23 +392,22 @@ test('Údaje se zapamatují jen se zaškrtnutím a jdou smazat', async ({ page }
 		await page.getByLabel('Telefon').fill(customer.phone);
 		await page.getByLabel('E‑mail', { exact: true }).fill(customer.email);
 		await page.getByLabel('SPZ').fill(customer.plate);
-		await page.getByLabel('Značka a model').fill('Škoda Fabia');
 		await page.getByLabel('Zapamatovat údaje na tomto zařízení').setChecked(remember);
 		await page.getByLabel(/Souhlasím se zpracováním/).check();
 		await page.getByRole('button', { name: 'Rezervovat' }).click();
 		await expect(page).toHaveURL(/\/rezervace\/potvrzeni\//);
 	};
 
-	await book('8:00–9:00', false);
+	await book('8:00', false);
 	await page.goto('/rezervace/');
 	await expect(page.getByLabel('Jméno nebo firma')).toHaveValue('');
 	expect(await page.evaluate(() => window.localStorage.length)).toBe(0);
 
-	await book('9:00–10:00', true);
+	await book('9:00', true);
 	await page.goto('/rezervace/');
 	await expect(page.getByLabel('Jméno nebo firma')).toHaveValue(customer.name);
 	await expect(page.getByLabel('E‑mail', { exact: true })).toHaveValue(customer.email);
-	await expect(page.getByLabel('Značka a model')).toHaveValue('Škoda Fabia');
+	await expect(page.getByLabel('SPZ')).toHaveValue(customer.plate);
 	await expect(page.getByLabel('Zapamatovat údaje na tomto zařízení')).toBeChecked();
 
 	await page.getByRole('button', { name: 'Smazat uložené údaje' }).click();
@@ -431,7 +434,6 @@ test('Odkaz „Objednat znovu“ z e‑mailu předvyplní kontaktní údaje, Slu
 		date: upcomingWeekday(12),
 		time: '08:00',
 		name: 'E2E Stálý zákazník',
-		vehicle: 'Škoda Octavia',
 		note: 'Tajná poznámka',
 		stored_wheels: true,
 	});
@@ -444,7 +446,6 @@ test('Odkaz „Objednat znovu“ z e‑mailu předvyplní kontaktní údaje, Slu
 	await expect(page.getByLabel('Jméno nebo firma')).toHaveValue('E2E Stálý zákazník');
 	await expect(page.getByLabel('E‑mail', { exact: true })).toHaveValue(/^e2e-znovu-/);
 	await expect(page.getByLabel('SPZ')).toHaveValue('1AB2345');
-	await expect(page.getByLabel('Značka a model')).toHaveValue('Škoda Octavia');
 	await expect(page.getByLabel('Poznámka')).toHaveValue('');
 	await expect(page.locator('[data-souhrn-delka]').first()).toHaveText('90 min');
 	await expect(page.locator('[data-souhrn-termin]').first()).toHaveText('—');
@@ -468,7 +469,7 @@ test('S Matomem odejdou kroky rezervace jako události se zdrojem příchodu, be
 	await page.goto(link);
 	await expect(page.getByLabel('Služba', { exact: true })).toHaveValue(String(serviceId));
 	await pickDay(page, date);
-	await pickTime(page, '8:00–9:30');
+	await pickTime(page, '8:00');
 	await page.getByRole('button', { name: 'Rezervovat' }).click();
 	await expect(page.getByText('Bez souhlasu nemůžeme rezervaci přijmout.')).toBeVisible();
 	await page.getByLabel(/Souhlasím se zpracováním/).check();

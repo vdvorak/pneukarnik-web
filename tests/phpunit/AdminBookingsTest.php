@@ -88,7 +88,6 @@ class AdminBookingsTest extends Pneukarnik_REST_Test_Case {
 					'company'         => 'Firma s.r.o.',
 					'email'           => 'Firma@Example.test',
 					'plate'           => '1ab 2345',
-					'vehicle'         => 'Škoda Octavia',
 					'note'            => "Volat předem\nna mobil",
 					'leasing'         => true,
 					'leasing_company' => 'ČSOB Leasing',
@@ -101,8 +100,8 @@ class AdminBookingsTest extends Pneukarnik_REST_Test_Case {
 		$this->assertSame( [ 'Přezutí', 'Vyvážení' ], array_column( $booking['services'], 'name' ) );
 		$this->assertSame( '10:30', $booking['time_end'] );
 		$this->assertSame(
-			[ 'Firma s.r.o.', 'firma@example.test', '1AB2345', 'Škoda Octavia', "Volat předem\nna mobil", true, 'ČSOB Leasing', true ],
-			[ $booking['company'], $booking['email'], $booking['plate'], $booking['vehicle'], $booking['note'], $booking['leasing'], $booking['leasing_company'], $booking['stored_wheels'] ]
+			[ 'Firma s.r.o.', 'firma@example.test', '1AB2345', "Volat předem\nna mobil", true, 'ČSOB Leasing', true ],
+			[ $booking['company'], $booking['email'], $booking['plate'], $booking['note'], $booking['leasing'], $booking['leasing_company'], $booking['stored_wheels'] ]
 		);
 	}
 

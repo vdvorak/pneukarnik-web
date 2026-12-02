@@ -27,8 +27,8 @@ $pneukarnik_fallback = static function ( string $text ) use ( $pneukarnik_phone 
 };
 
 /**
- * Souhrn vybraných Služeb, Délky a Termínu. Vyplní ho rezervace.js, vykreslí se dvakrát
- * (vpravo a na mobilu nad tlačítkem), vidět je vždy jen jeden.
+ * Souhrn vybraných Služeb, Délky a Termínu a pod ním výrazně Co si vzít s sebou. Vyplní ho rezervace.js,
+ * vykreslí se dvakrát (vpravo a na mobilu nad tlačítkem), vidět je vždy jen jeden.
  */
 $pneukarnik_summary = static function ( string $modifier ): void {
 	?>
@@ -41,6 +41,10 @@ $pneukarnik_summary = static function ( string $modifier ): void {
 			<div class="souhrn__delka"><dt><?php esc_html_e( 'Délka', 'pneukarnik' ); ?></dt><dd data-souhrn-delka>—</dd></div>
 			<div><dt><?php esc_html_e( 'Termín', 'pneukarnik' ); ?></dt><dd class="souhrn__termin" data-souhrn-termin>—</dd></div>
 		</dl>
+		<div class="notice souhrn__s-sebou" data-souhrn-s-sebou hidden>
+			<p class="souhrn__s-sebou-nadpis"><span class="ikona-s-sebou"><?php echo pneukarnik_icon( 'luggage' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG ze šablony. ?></span><?php esc_html_e( 'Co si vzít s sebou', 'pneukarnik' ); ?></p>
+			<ul class="check-list" data-souhrn-s-sebou-polozky></ul>
+		</div>
 	</div>
 	<?php
 };
@@ -190,23 +194,17 @@ get_header();
 						<h2 class="rezervace__nadpis"><span class="rezervace__cislo" aria-hidden="true">3</span> <?php esc_html_e( 'Vaše údaje', 'pneukarnik' ); ?></h2>
 						<div class="rezervace__udaje">
 							<?php
-							// name => [ popisek, typ, autocomplete, nepovinné, na celou šířku ].
+							// name => [ popisek, typ, autocomplete ].
 							$pneukarnik_fields = [
-								'name'    => [ __( 'Jméno nebo firma', 'pneukarnik' ), 'text', 'name', false, false ],
-								'phone'   => [ __( 'Telefon', 'pneukarnik' ), 'tel', 'tel', false, false ],
-								'email'   => [ __( 'E‑mail', 'pneukarnik' ), 'email', 'email', false, false ],
-								'plate'   => [ __( 'SPZ', 'pneukarnik' ), 'text', 'off', false, false ],
-								'vehicle' => [ __( 'Značka a model', 'pneukarnik' ), 'text', 'off', true, true ],
+								'name'  => [ __( 'Jméno nebo firma', 'pneukarnik' ), 'text', 'name' ],
+								'phone' => [ __( 'Telefon', 'pneukarnik' ), 'tel', 'tel' ],
+								'email' => [ __( 'E‑mail', 'pneukarnik' ), 'email', 'email' ],
+								'plate' => [ __( 'SPZ', 'pneukarnik' ), 'text', 'off' ],
 							];
-							foreach ( $pneukarnik_fields as $pneukarnik_name => [ $pneukarnik_label, $pneukarnik_type, $pneukarnik_autocomplete, $pneukarnik_optional, $pneukarnik_wide ] ) :
+							foreach ( $pneukarnik_fields as $pneukarnik_name => [ $pneukarnik_label, $pneukarnik_type, $pneukarnik_autocomplete ] ) :
 								?>
-								<p class="pole<?php echo $pneukarnik_wide ? ' pole--siroke' : ''; ?>">
-									<label class="pole__popisek" for="rez-<?php echo esc_attr( $pneukarnik_name ); ?>">
-										<?php echo esc_html( $pneukarnik_label ); ?>
-										<?php if ( $pneukarnik_optional ) : ?>
-											<span class="pole__nepovinne"><?php esc_html_e( 'nepovinné', 'pneukarnik' ); ?></span>
-										<?php endif; ?>
-									</label>
+								<p class="pole">
+									<label class="pole__popisek" for="rez-<?php echo esc_attr( $pneukarnik_name ); ?>"><?php echo esc_html( $pneukarnik_label ); ?></label>
 									<input id="rez-<?php echo esc_attr( $pneukarnik_name ); ?>" class="<?php echo 'plate' === $pneukarnik_name ? 'pole__spz' : ''; ?>" type="<?php echo esc_attr( $pneukarnik_type ); ?>" name="<?php echo esc_attr( $pneukarnik_name ); ?>" autocomplete="<?php echo esc_attr( $pneukarnik_autocomplete ); ?>" aria-describedby="chyba-<?php echo esc_attr( $pneukarnik_name ); ?>">
 									<span class="pole__chyba" id="chyba-<?php echo esc_attr( $pneukarnik_name ); ?>"></span>
 								</p>

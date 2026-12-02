@@ -23,7 +23,7 @@ final class Pneukarnik_Notifications {
 	public static function texts(): array {
 		return [
 			'intro'     => [ __( 'Úvod potvrzení', 'pneukarnik-booking' ), "Dobrý den,\nděkujeme za rezervaci. Těšíme se na vás." ],
-			'bring'     => [ __( 'Co si vzít s sebou (každá položka na řádek)', 'pneukarnik-booking' ), "Technický průkaz vozidla\nKlíč k pojistným šroubům kol\nPři výměně dílů nebo oleje nám předem pošlete e‑mailem fotografii technického průkazu" ],
+			'bring'     => [ __( 'Co si vzít s sebou (každá položka na řádek)', 'pneukarnik-booking' ), "Klíč k pojistným šroubům kol\nTechnický průkaz vozidla\nPři výměně dílů nebo oleje nám předem pošlete e‑mailem fotografii technického průkazu" ],
 			'signature' => [ __( 'Podpis', 'pneukarnik-booking' ), "S pozdravem\nJan Kárník" ],
 		];
 	}
@@ -120,7 +120,6 @@ final class Pneukarnik_Notifications {
 				],
 			],
 			'customer_plate'  => '1AB 2345',
-			'vehicle'         => null,
 			'leasing'         => false,
 			'leasing_company' => null,
 			'stored_wheels'   => false,
@@ -234,7 +233,7 @@ final class Pneukarnik_Notifications {
 		/* translators: 1: Termín, 2: jméno Zákazníka */
 		return ( new Pneukarnik_Email( self::provozovatel_subject( __( 'Nová rezervace: %1$s, %2$s', 'pneukarnik-booking' ), $booking ) ) )
 			->heading( __( 'Nová online rezervace', 'pneukarnik-booking' ) )
-			->details( self::visit( $booking ) + self::customer( $booking ) )
+			->details( self::visit( $booking, true ) + self::customer( $booking ) )
 			->button( __( 'Otevřít v administraci', 'pneukarnik-booking' ), Pneukarnik_Admin_Calendar::url( $booking['booking_date'], (int) $booking['id'] ), Pneukarnik_Email::BUTTON_DARK );
 	}
 
@@ -246,22 +245,24 @@ final class Pneukarnik_Notifications {
 		return ( new Pneukarnik_Email( self::provozovatel_subject( __( 'Zrušená rezervace: %1$s, %2$s', 'pneukarnik-booking' ), $booking ) ) )
 			->heading( __( 'Zákazník zrušil rezervaci', 'pneukarnik-booking' ) )
 			->paragraph( __( 'Zákazník rezervaci zrušil odkazem z e‑mailu. Termín je znovu volný.', 'pneukarnik-booking' ) )
-			->details( self::visit( $booking ) + self::customer( $booking ) );
+			->details( self::visit( $booking, true ) + self::customer( $booking ) );
 	}
 
 	/**
-	 * Co Zákazník a Provozovatel potřebují vědět o návštěvě.
+	 * Co Zákazník a Provozovatel potřebují vědět o návštěvě. Zákazník vidí jen začátek Termínu, aby rozmezí
+	 * nevypadalo jako okno pro příjezd, Provozovatel i konec.
 	 *
 	 * @param array<string,mixed> $booking
 	 * @return array<string, string|list<string>|null>
 	 */
-	private static function visit( array $booking ): array {
+	private static function visit( array $booking, bool $with_end = false ): array {
 		$services = array_column( $booking['services'], 'name' );
 		return [
-			__( 'Termín', 'pneukarnik-booking' )          => pneukarnik_format_day( $booking['booking_date'] ) . ', ' . self::time( $booking['time_start'] ) . '–' . self::time( $booking['time_end'] ),
+			__( 'Termín', 'pneukarnik-booking' )          => $with_end
+				? pneukarnik_format_day( $booking['booking_date'] ) . ', ' . self::time( $booking['time_start'] ) . '–' . self::time( $booking['time_end'] )
+				: self::termin( $booking ),
 			( count( $services ) > 1 ? __( 'Služby', 'pneukarnik-booking' ) : __( 'Služba', 'pneukarnik-booking' ) ) => $services,
 			__( 'SPZ', 'pneukarnik-booking' )             => $booking['customer_plate'],
-			__( 'Vozidlo', 'pneukarnik-booking' )         => $booking['vehicle'],
 			__( 'Leasing', 'pneukarnik-booking' )         => $booking['leasing'] ? $booking['leasing_company'] : null,
 			__( 'Uskladněná kola', 'pneukarnik-booking' ) => $booking['stored_wheels'] ? __( 'ano, připravíme je', 'pneukarnik-booking' ) : null,
 		];
@@ -284,13 +285,23 @@ final class Pneukarnik_Notifications {
 	}
 
 	/**
+	 * Obecné položky Co si vzít s sebou z Nastavení, k nim přibudou položky Služeb. Ukazuje je i rezervační
+	 * formulář, aby Zákazník viděl totéž co v e‑mailu.
+	 *
+	 * @return list<string>
+	 */
+	public static function bring_general(): array {
+		return self::lines( self::text( 'bring' ) );
+	}
+
+	/**
 	 * Co si vzít s sebou: obecný blok z Nastavení a položky Služeb Rezervace, bez opakování.
 	 *
 	 * @param array<string,mixed> $booking
 	 * @return list<string>
 	 */
 	private static function bring( array $booking ): array {
-		$items = self::lines( self::text( 'bring' ) );
+		$items = self::bring_general();
 		foreach ( $booking['services'] as $service ) {
 			$current = Pneukarnik_Service::find( (int) $service['service_id'] );
 			$items   = array_merge( $items, $current ? $current->bring : [] );

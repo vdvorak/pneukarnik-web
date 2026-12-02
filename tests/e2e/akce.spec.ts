@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 /** Karta Služby v rozcestníku. */
 const card = (page: Page, title: string) => page.locator('.karta-sluzby').filter({ hasText: title });
 
-test('Platná Akce má štítek na kartě, blok s cenou a platností v detailu a akční cenu v rezervaci', async ({ page }) => {
+test('Platná Akce má štítek na kartě a blok s cenou a platností v detailu, výběr v rezervaci jen název', async ({ page }) => {
 	test.slow(); // Služba a Akce přes administraci, při souběhu všech testů trvá déle.
 	const service = uniqueTitle('Dekarbonizace');
 	await publishService(page, { title: service, category: 'Autoservis', perex: 'Čištění motoru.', price: 1500, duration: 60, bookable: true });
@@ -37,12 +37,12 @@ test('Platná Akce má štítek na kartě, blok s cenou a platností v detailu a
 	await expect(block.getByText(`Akce platí do ${d}. ${m}. ${y}.`)).toBeVisible();
 	await expect(page.getByText('1 500 Kč')).toBeVisible();
 
-	// Ve výběru Služby v rezervaci je akční cena a za ní běžná.
+	// Výběr Služby v rezervaci ukazuje bez cen v Nastavení jen název, ani Akci.
 	await page.goto('/rezervace/');
-	await expect(page.locator('#rez-sluzba-1 option').filter({ hasText: service })).toHaveText(`${service} (akce 990\u00a0Kč, běžně 1\u00a0500\u00a0Kč)`);
+	await expect(page.locator('#rez-sluzba-1 option').filter({ hasText: service })).toHaveText(service);
 });
 
-test('Akce bez ceny ukáže na kartě, v detailu i v rezervaci svůj název a běžnou cenu Služby', async ({ page }) => {
+test('Akce bez ceny ukáže na kartě a v detailu svůj název a běžnou cenu Služby', async ({ page }) => {
 	test.slow(); // Služba a Akce přes administraci, při souběhu všech testů trvá déle.
 	const service = uniqueTitle('Geometrie');
 	await publishService(page, { title: service, category: 'Pneuservis', perex: 'Seřízení geometrie.', price: 1200, duration: 60, bookable: true });
@@ -60,8 +60,6 @@ test('Akce bez ceny ukáže na kartě, v detailu i v rezervaci svůj název a b�
 	await expect(block.getByRole('heading', { level: 2 })).toHaveText(title);
 	await expect(block.locator('.sluzba__akce-cena')).toHaveCount(0);
 
-	await page.goto('/rezervace/');
-	await expect(page.locator('#rez-sluzba-1 option').filter({ hasText: service })).toHaveText(`${service} (1\u00a0200\u00a0Kč, akce: ${title})`);
 });
 
 test('Služba s platnou Akcí je ve své Kategorii napřed', async ({ page }) => {

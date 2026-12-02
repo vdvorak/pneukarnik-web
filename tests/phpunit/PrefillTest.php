@@ -44,7 +44,6 @@ class PrefillTest extends Pneukarnik_REST_Test_Case {
 				'phone'         => '+420 603 123 456',
 				'email'         => self::CUSTOMER,
 				'plate'         => '1AB2345',
-				'vehicle'       => 'Škoda Octavia',
 				'service_ids'   => [ $this->alignment, $this->tyres ],
 				'stored_wheels' => true,
 			],
@@ -164,7 +163,6 @@ class PrefillTest extends Pneukarnik_REST_Test_Case {
 				[
 					'email'         => $email,
 					'company'       => 'Novák s.r.o.',
-					'vehicle'       => 'Škoda Octavia',
 					'note'          => 'Tajná poznámka',
 					'stored_wheels' => true,
 				]

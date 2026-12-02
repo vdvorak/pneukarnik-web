@@ -36,6 +36,7 @@ class Pneukarnik_Admin_Settings {
 		$maps_embed_url       = (string) get_option( Pneukarnik_Contact::OPTION_MAPS_EMBED_URL, '' );
 		$booking_enabled      = Pneukarnik_Booking::online_enabled();
 		$booking_disabled_msg = Pneukarnik_Booking::online_disabled_message();
+		$show_prices          = Pneukarnik_Booking::prices_in_selection();
 		$create_limit         = Pneukarnik_Rate_Limit::limit( Pneukarnik_Rate_Limit::CREATE );
 		$cancel_limit         = Pneukarnik_Rate_Limit::limit( Pneukarnik_Rate_Limit::CANCEL );
 		$inquiry_limit        = Pneukarnik_Rate_Limit::limit( Pneukarnik_Rate_Limit::INQUIRY );
@@ -84,6 +85,16 @@ class Pneukarnik_Admin_Settings {
 						<td>
 							<textarea id="pnk-disabled-msg" name="booking_disabled_msg" rows="3" class="regular-text"><?php echo esc_textarea( $booking_disabled_msg ); ?></textarea>
 							<p class="description"><?php esc_html_e( 'Zobrazí se Zákazníkům místo formuláře, pod ní telefon z Kontaktů.', 'pneukarnik-booking' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Ceny ve výběru Služeb', 'pneukarnik-booking' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="booking_show_prices" value="1" <?php checked( $show_prices ); ?>>
+								<?php esc_html_e( 'Ukazovat ve výběru Služeb v rezervaci ceny a Akce', 'pneukarnik-booking' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Částky budou vždy s „od“, např. „Geometrie (od 1 069 Kč)“. Bez zaškrtnutí výběr ukazuje jen název Služby. Karty a stránky Služeb ceny ukazují vždy.', 'pneukarnik-booking' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -438,6 +449,7 @@ class Pneukarnik_Admin_Settings {
 
 		// Online booking toggle
 		Pneukarnik_Booking::save_online( ! empty( $_POST['booking_enabled'] ), (string) wp_unslash( $_POST['booking_disabled_msg'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitizuje save_online().
+		Pneukarnik_Booking::save_prices_in_selection( ! empty( $_POST['booking_show_prices'] ) );
 		Pneukarnik_Rate_Limit::save_limit( Pneukarnik_Rate_Limit::CREATE, (int) ( $_POST['rate_limit'] ?? Pneukarnik_Rate_Limit::limit( Pneukarnik_Rate_Limit::CREATE ) ) );
 		Pneukarnik_Rate_Limit::save_limit( Pneukarnik_Rate_Limit::CANCEL, (int) ( $_POST['cancel_rate_limit'] ?? Pneukarnik_Rate_Limit::limit( Pneukarnik_Rate_Limit::CANCEL ) ) );
 		Pneukarnik_Rate_Limit::save_limit( Pneukarnik_Rate_Limit::INQUIRY, (int) ( $_POST['inquiry_rate_limit'] ?? Pneukarnik_Rate_Limit::limit( Pneukarnik_Rate_Limit::INQUIRY ) ) );

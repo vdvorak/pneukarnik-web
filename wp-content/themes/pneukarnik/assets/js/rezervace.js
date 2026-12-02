@@ -7,7 +7,7 @@
  */
 
 /**
- * @typedef {{ enabled: boolean, disabled_message: string, services: {id: number, slug: string, name: string, duration: number, ask_stored_wheels: boolean, guide: {url: string, title: string} | null}[], max_services: number, selected: number, min_date: string, max_date: string, api: string, nonce: string, phone: string, privacy_url: string }} Config
+ * @typedef {{ enabled: boolean, disabled_message: string, services: {id: number, slug: string, name: string, duration: number, ask_stored_wheels: boolean, bring: string[], guide: {url: string, title: string} | null}[], bring: string[], max_services: number, selected: number, min_date: string, max_date: string, api: string, nonce: string, phone: string, privacy_url: string }} Config
  * @typedef {{ time_start: string, time_end: string }} Termin
  * @typedef {{ name: 'spring' | 'autumn', from: string, to: string, leasing_from: string | null, leasing_to: string | null }} Season
  * @typedef {{ code: string, data?: { status: number, errors?: Record<string, string>, season?: Season, disabled_message?: string } }} ApiError
@@ -28,7 +28,6 @@ const FIELD_MESSAGES = {
 	phone: { required: 'Vyplňte telefon.', invalid: 'Zadejte telefon, například 777 123 456.' },
 	email: { required: 'Vyplňte e‑mail.', invalid: 'Zkontrolujte e‑mail.', too_long: 'E‑mail je příliš dlouhý.' },
 	plate: { required: 'Vyplňte SPZ.', invalid: 'SPZ může obsahovat jen písmena a číslice.' },
-	vehicle: { too_long: 'Text je příliš dlouhý.' },
 	leasing_company: { required: 'Vyplňte leasingovou společnost.', too_long: 'Název je příliš dlouhý.' },
 	note: { too_long: 'Poznámka je příliš dlouhá.' },
 	consent_gdpr: { required: 'Bez souhlasu nemůžeme rezervaci přijmout.' },
@@ -57,7 +56,7 @@ function errorMessages(phone) {
 }
 
 /** Kontaktní údaje, které jde zapamatovat v prohlížeči nebo předvyplnit z „Objednat znovu“. */
-const CONTACT_FIELDS = /** @type {const} */ (['name', 'phone', 'email', 'plate', 'vehicle']);
+const CONTACT_FIELDS = /** @type {const} */ (['name', 'phone', 'email', 'plate']);
 const STORAGE_KEY = 'pneukarnik.udaje';
 
 /**
@@ -391,10 +390,12 @@ function init() {
 		if (!value) select.focus();
 	}
 
-	/** Souhrn vpravo (na mobilu nad tlačítkem): Služby s Délkou, celková Délka a Termín. */
+	/** Souhrn vpravo (na mobilu nad tlačítkem): Služby s Délkou, celková Délka, Termín a Co si vzít s sebou. */
 	function renderSummary() {
 		const selected = serviceIds().map((id) => servicesById.get(id)).filter((service) => service !== undefined);
 		const total = selected.reduce((sum, service) => sum + service.duration, 0);
+		// Stejně jako v e‑mailu: obecné položky, pak položky vybraných Služeb, bez opakování.
+		const bring = [...new Set([...config.bring, ...selected.flatMap((service) => service.bring)])];
 		const termin = date.value ? (time.value ? `${humanDay(date.value)} v ${humanTime(time.value)}` : shortDate.format(utcDate(date.value))) : '—';
 		for (const souhrn of document.querySelectorAll('[data-souhrn]')) {
 			const list = /** @type {HTMLElement} */ (souhrn.querySelector('[data-souhrn-sluzby]'));
@@ -409,6 +410,11 @@ function init() {
 			list.replaceChildren(...(items.length ? items : [Object.assign(document.createElement('li'), { className: 'souhrn__prazdne', textContent: 'Zatím není vybraná žádná služba.' })]));
 			setText(/** @type {HTMLElement} */ (souhrn.querySelector('[data-souhrn-delka]')), total ? `${total} min` : '—');
 			setText(/** @type {HTMLElement} */ (souhrn.querySelector('[data-souhrn-termin]')), termin);
+			const sSebou = /** @type {HTMLElement} */ (souhrn.querySelector('[data-souhrn-s-sebou]'));
+			sSebou.hidden = bring.length === 0;
+			/** @type {HTMLElement} */ (sSebou.querySelector('[data-souhrn-s-sebou-polozky]')).replaceChildren(
+				...bring.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
+			);
 		}
 	}
 
@@ -575,7 +581,8 @@ function init() {
 					const button = Object.assign(document.createElement('button'), {
 						type: 'button',
 						className: 'termin',
-						textContent: `${humanTime(slot.time_start)}–${humanTime(slot.time_end)}`,
+						// Jen začátek: rozmezí by vypadalo jako okno, kdy může Zákazník kdykoli přijet.
+						textContent: humanTime(slot.time_start),
 					});
 					button.dataset.time = slot.time_start;
 					button.setAttribute('aria-pressed', 'false');
@@ -634,7 +641,6 @@ function init() {
 			phone: values.get('phone'),
 			email: values.get('email'),
 			plate: values.get('plate'),
-			vehicle: values.get('vehicle'),
 			note: values.get('note'),
 			leasing: leasing.checked,
 			leasing_company: leasing.checked ? values.get('leasing_company') : '',

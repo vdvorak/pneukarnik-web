@@ -91,25 +91,38 @@ class PromotionTest extends Pneukarnik_REST_Test_Case {
 		);
 	}
 
-	public function test_booking_form_offers_service_with_current_promotion_price(): void {
+	public function test_booking_form_offers_only_service_names_unless_prices_are_turned_on(): void {
 		require_once dirname( __DIR__, 2 ) . '/wp-content/themes/pneukarnik/inc/template-tags.php';
+		$this->promotion( '2027-03-01', '2027-03-31' );
+		Pneukarnik_Clock::freeze( '2027-03-15 10:00' );
+		$service = Pneukarnik_Service::find( $this->service );
+		$this->assertNotNull( $service );
+
+		$this->assertSame( 'Dekarbonizace', pneukarnik_service_option_label( $service, Pneukarnik_Promotion::current_for( $this->service ) ) );
+		$this->assertSame( 'Dekarbonizace', pneukarnik_service_option_label( $service, null ) );
+	}
+
+	public function test_booking_form_with_prices_offers_service_with_current_promotion_price_from(): void {
+		require_once dirname( __DIR__, 2 ) . '/wp-content/themes/pneukarnik/inc/template-tags.php';
+		Pneukarnik_Booking::save_prices_in_selection( true );
 		$this->promotion( '2027-03-01', '2027-03-31' );
 		Pneukarnik_Clock::freeze( '2027-03-15 10:00' );
 		$service   = Pneukarnik_Service::find( $this->service );
 		$promotion = Pneukarnik_Promotion::current_for( $this->service );
 		$this->assertNotNull( $service );
 
-		$this->assertSame( "Dekarbonizace (akce 990\u{00A0}Kč, běžně 600\u{00A0}Kč)", pneukarnik_service_option_label( $service, $promotion ) );
-		$this->assertSame( "Dekarbonizace (600\u{00A0}Kč)", pneukarnik_service_option_label( $service, null ) );
+		$this->assertSame( "Dekarbonizace (akce od 990\u{00A0}Kč, běžně od 600\u{00A0}Kč)", pneukarnik_service_option_label( $service, $promotion ) );
+		$this->assertSame( "Dekarbonizace (od 600\u{00A0}Kč)", pneukarnik_service_option_label( $service, null ) );
 
 		update_post_meta( (int) $promotion?->id, '_promotion_price', '' );
 		$free = Pneukarnik_Promotion::current_for( $this->service );
-		$this->assertSame( "Dekarbonizace (600\u{00A0}Kč, akce: Zaváděcí cena)", pneukarnik_service_option_label( $service, $free ) );
+		$this->assertSame( "Dekarbonizace (od 600\u{00A0}Kč, akce: Zaváděcí cena)", pneukarnik_service_option_label( $service, $free ) );
 
 		update_post_meta( $this->service, '_service_price_by_vehicle', '1' );
 		$by_vehicle = Pneukarnik_Service::find( $this->service );
 		$this->assertNotNull( $by_vehicle );
-		$this->assertSame( "Dekarbonizace (akce 990\u{00A0}Kč)", pneukarnik_service_option_label( $by_vehicle, $promotion ) );
+		$this->assertSame( "Dekarbonizace (akce od 990\u{00A0}Kč)", pneukarnik_service_option_label( $by_vehicle, $promotion ) );
+		$this->assertSame( 'Dekarbonizace (Cena dle vozu)', pneukarnik_service_option_label( $by_vehicle, null ) );
 	}
 
 	/**

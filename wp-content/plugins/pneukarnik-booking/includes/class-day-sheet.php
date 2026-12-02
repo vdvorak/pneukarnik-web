@@ -12,7 +12,7 @@ require_once dirname( __DIR__ ) . '/lib/fpdf/fpdf.php';
 
 /**
  * PDF denní přehled potvrzených Rezervací k vytištění do dílny: čas, Služby, jméno a firma,
- * SPZ a vozidlo, telefon, poznámka (s leasingem a uskladněnými koly). Den bez Rezervací
+ * SPZ, telefon, poznámka (s leasingem a uskladněnými koly). Den bez Rezervací
  * dá přehled s hláškou. Čeština přes font DejaVu Sans Condensed v cp1250 (lib/fpdf/README.md).
  */
 final class Pneukarnik_Day_Sheet extends FPDF {
@@ -21,12 +21,12 @@ final class Pneukarnik_Day_Sheet extends FPDF {
 
 	/** Sloupce: nadpis => šířka v mm (A4 na šířku, okraje 12 mm). */
 	private const COLUMNS = [
-		'Čas'           => 22,
-		'Služby'        => 55,
-		'Zákazník'      => 50,
-		'SPZ / vozidlo' => 34,
-		'Telefon'       => 30,
-		'Poznámka'      => 82,
+		'Čas'      => 22,
+		'Služby'   => 55,
+		'Zákazník' => 50,
+		'SPZ'      => 24,
+		'Telefon'  => 30,
+		'Poznámka' => 92,
 	];
 
 	private const LINE = 5;
@@ -181,7 +181,7 @@ final class Pneukarnik_Day_Sheet extends FPDF {
 			$time( $booking['time_start'] ) . '–' . $time( $booking['time_end'] ),
 			implode( "\n", array_column( $booking['services'], 'name' ) ),
 			implode( "\n", array_filter( [ $booking['customer_name'], (string) $booking['customer_company'] ] ) ),
-			implode( "\n", array_filter( [ $booking['customer_plate'], (string) $booking['vehicle'] ] ) ),
+			$booking['customer_plate'],
 			$booking['customer_phone'],
 			implode( "\n", $notes ),
 		];

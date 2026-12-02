@@ -266,7 +266,6 @@ class Pneukarnik_GDPR {
 					'customer_email'     => self::ANONYMISED_EMAIL,
 					'customer_phone'     => '',
 					'customer_note'      => null,
-					'vehicle'            => null,
 					'leasing_company'    => null,
 					'cancel_reason'      => null,
 					'cancel_token_hash'  => null,

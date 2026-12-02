@@ -80,7 +80,6 @@ class Pneukarnik_Rest_Calendar {
 			$desc_parts = array_filter(
 				[
 					'SPZ: ' . $b['customer_plate'],
-					$b['vehicle'] ? 'Vozidlo: ' . $b['vehicle'] : '',
 					'Telefon: ' . $b['customer_phone'],
 					$b['customer_company'] ? 'Firma: ' . $b['customer_company'] : '',
 					$b['leasing'] ? 'Leasing: ' . ( $b['leasing_company'] ?: 'ano' ) : '',

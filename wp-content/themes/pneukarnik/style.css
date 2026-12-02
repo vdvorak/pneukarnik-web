@@ -716,6 +716,10 @@ a.ikona-info:hover,button.ikona-info:hover{background:var(--brand-primary);color
 .souhrn__celkem dd{margin:0;font-weight:800;text-align:right}
 .souhrn .souhrn__termin{color:var(--brand-accent)}
 .souhrn--mobil{display:none}
+.souhrn__s-sebou{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.souhrn__s-sebou-nadpis{margin:0;display:flex;align-items:center;gap:8px;font-weight:800}
+.ikona-s-sebou{display:inline-flex;flex:none;color:var(--brand-primary)}
+.ikona-s-sebou svg{width:20px;height:20px}
 .zavolejte{--card-pad:24px;--card-gap:8px}
 .zavolejte p{margin:0}
 .zavolejte__nadpis{font:900 17px var(--font-display);text-transform:uppercase}

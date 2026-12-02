@@ -49,7 +49,8 @@ class BookingEmailsTest extends Pneukarnik_REST_Test_Case {
 		$this->assertSame( 'Potvrzení rezervace na pondělí 1. 3. 2027 v 9:00', $mail['subject'] );
 		foreach ( [ $mail['html'], $mail['text'] ] as $body ) {
 			$this->assertStringContainsString( 'Dobrý den, těšíme se na vás.', $body );
-			$this->assertStringContainsString( 'pondělí 1. 3. 2027, 9:00–10:30', $body );
+			$this->assertStringContainsString( 'pondělí 1. 3. 2027 v 9:00', $body );
+			$this->assertStringNotContainsString( '10:30', $body );
 			$this->assertStringContainsString( 'Přezutí', $body );
 			$this->assertStringContainsString( 'Vyvážení', $body );
 			$this->assertStringContainsString( '1AB2345', $body );
@@ -62,6 +63,19 @@ class BookingEmailsTest extends Pneukarnik_REST_Test_Case {
 			$this->assertStringContainsString( 'Jan Kárník', $body );
 			$this->assertStringContainsString( 'Pneuservis a autoservis', $body );
 		}
+	}
+
+	public function test_booking_form_shows_the_same_things_to_bring_as_the_email(): void {
+		$config = Pneukarnik_Booking_Pages::form_config();
+
+		$this->assertSame( [ 'Technický průkaz', 'Pojistný šroub' ], $config['bring'] );
+		$this->assertSame(
+			[
+				$this->tyres     => [ 'Klíč od kol' ],
+				$this->balancing => [],
+			],
+			array_column( $config['services'], 'bring', 'id' )
+		);
 	}
 
 	public function test_subject_names_the_day_in_the_right_case(): void {
@@ -131,7 +145,6 @@ class BookingEmailsTest extends Pneukarnik_REST_Test_Case {
 			'09:00',
 			[
 				'company'         => 'Novák s.r.o.',
-				'vehicle'         => 'Škoda Octavia',
 				'note'            => 'Prosím i kontrolu tlaku.',
 				'leasing'         => true,
 				'leasing_company' => 'ČSOB Leasing',
@@ -142,7 +155,7 @@ class BookingEmailsTest extends Pneukarnik_REST_Test_Case {
 
 		$this->assertSame( 'Nová rezervace: pondělí 1. 3. 2027 v 9:00, Jan Novák', $mail['subject'] );
 		foreach ( [ $mail['html'], $mail['text'] ] as $body ) {
-			foreach ( [ 'Přezutí', 'Jan Novák', 'Novák s.r.o.', '+420 603 123 456', self::CUSTOMER, '1AB2345', 'Škoda Octavia', 'Prosím i kontrolu tlaku.', 'ČSOB Leasing' ] as $expected ) {
+			foreach ( [ 'Přezutí', 'Jan Novák', 'Novák s.r.o.', '+420 603 123 456', self::CUSTOMER, '1AB2345', 'pondělí 1. 3. 2027, 9:00–10:00', 'Prosím i kontrolu tlaku.', 'ČSOB Leasing' ] as $expected ) {
 				$this->assertStringContainsString( $expected, $body );
 			}
 		}

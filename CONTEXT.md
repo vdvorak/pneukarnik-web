@@ -47,7 +47,7 @@ Závazek, že dílna bude v daném Termínu patřit jednomu Zákazníkovi pro je
 _Avoid_: objednávka, booking, slot
 
 **Termín**:
-Datum a čas začátku Rezervace. Začátky leží na mřížce s krokem nastaveným Provozovatelem.
+Datum a čas začátku Rezervace. Začátky leží na mřížce s krokem nastaveným Provozovatelem. Zákazníkovi se ukazuje jen začátek, ne rozmezí, aby nevypadal jako okno, kdy může kdykoli přijet. Konec (podle součtu Délek) vidí jen Provozovatel.
 _Avoid_: slot, čas, datum
 
 **Zrušení**:
@@ -79,6 +79,10 @@ _Avoid_: novinka, aktualita, příspěvek
 **Průvodce**:
 Trvalá informační stránka, která odpovídá na častou otázku Zákazníků (např. kdy přezout, jak přečíst rozměr pneumatiky). Na rozdíl od Oznámení nemá platnost.
 _Avoid_: článek, blog, rada, poradna
+
+**Co si vzít s sebou**:
+Seznam věcí, které Zákazník přiveze k Rezervaci (např. technický průkaz, klíč k pojistným šroubům kol). Skládá se z obecných položek Provozovatele a z položek vybraných Služeb, bez opakování. Zákazník ho vidí výrazně už při rezervaci, pak v potvrzení a v Připomínce Termínu, vždy stejný.
+_Avoid_: upozornění, poznámka, instrukce
 
 **Objednat znovu**:
 Odkaz v e‑mailu k Rezervaci (potvrzení, Zrušení), který otevře rezervační formulář s kontaktními údaji, Službami a „Kola mám uskladněná u vás“ z této Rezervace. Termín vybírá Zákazník znovu, Službu, kterou už nejde objednat online, také. Náhrada zákaznického účtu (ADR 0002), spolu s volitelným zapamatováním údajů v prohlížeči.
@@ -122,3 +126,4 @@ _Avoid_: newsletter, odběr, marketingové e‑maily, sdělení (tím je Oznáme
 
 - „Novinky“ na původním webu míchaly **Akce** (zaváděcí cena) a popis **Služby** (co je dekarbonizace). Rozděleno: popis patří do detailu Služby, cena s platností do Akce.
 - „Pneuservis/autoservis“ se používalo jako název firmy i jako druh práce. Rozhodnutí: firma = **Provozovatel** („Pneuservis a autoservis Jan Kárník“), druh práce = **Kategorie**.
+- „Pick up servis“ (přijedeme k Zákazníkovi při defektu, od 450 Kč) se kryje s **Pohotovostí**. Zda jde o tutéž věc, nebo o samostatnou Službu, upřesní Provozovatel.

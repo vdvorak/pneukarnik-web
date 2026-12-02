@@ -118,7 +118,6 @@ class BookingIcsTest extends Pneukarnik_REST_Test_Case {
 				'company' => 'Novák s.r.o.',
 				'phone'   => '+420 603 123 456',
 				'note'    => 'Volejte po obědě',
-				'vehicle' => 'Škoda Fabia',
 			]
 		);
 		$downloaded = (string) $this->rest( 'GET', '/confirmation/calendar', [ 'token' => self::confirmation_token( $response ) ] )->get_data();
@@ -126,7 +125,7 @@ class BookingIcsTest extends Pneukarnik_REST_Test_Case {
 
 		foreach ( [ $downloaded, $attached ] as $ics ) {
 			$unfolded = str_replace( "\r\n ", '', $ics );
-			foreach ( [ 'Novák', 'jan@example', '603', 'Volejte', 'Fabia' ] as $personal ) {
+			foreach ( [ 'Novák', 'jan@example', '603', 'Volejte' ] as $personal ) {
 				$this->assertStringNotContainsString( $personal, $unfolded );
 			}
 		}

@@ -20,24 +20,31 @@ function pneukarnik_price_label( Pneukarnik_Service $service ): string {
 }
 
 /**
- * Položka Služby ve výběru rezervace: název a cena, s platnou Akcí akční cena a za ní běžná,
- * např. „Dekarbonizace (akce 1 290 Kč, běžně od 1 690 Kč)“. U „Cena dle vozu“ jen akční cena.
- * Akce bez ceny přidá svůj název: „Geometrie (Cena dle vozu, akce: Kontrola brzd zdarma)“.
+ * Položka Služby ve výběru rezervace. Bez cen v Nastavení jen název, s nimi i cena a platná Akce,
+ * částky vždy s „od“ (konečná cena se může lišit): „Dekarbonizace (akce od 1 290 Kč, běžně od 1 690 Kč)“.
+ * U „Cena dle vozu“ jen akční cena, Akce bez ceny přidá svůj název:
+ * „Geometrie (Cena dle vozu, akce: Kontrola brzd zdarma)“.
  */
 function pneukarnik_service_option_label( Pneukarnik_Service $service, ?Pneukarnik_Promotion $promotion ): string {
+	if ( ! Pneukarnik_Booking::prices_in_selection() ) {
+		return $service->title;
+	}
+	/* translators: %s: částka, např. 600 Kč */
+	$from    = static fn( int $amount ): string => sprintf( __( 'od %s', 'pneukarnik' ), pneukarnik_amount( $amount ) );
+	$regular = $service->price_by_vehicle || null === $service->price ? null : $service->price;
+	$price   = null === $regular ? pneukarnik_price_label( $service ) : $from( $regular );
 	if ( null === $promotion ) {
-		return sprintf( '%s (%s)', $service->title, pneukarnik_price_label( $service ) );
+		return sprintf( '%s (%s)', $service->title, $price );
 	}
 	if ( null === $promotion->price ) {
 		/* translators: 1: název Služby, 2: cena Služby, 3: název Akce */
-		return sprintf( __( '%1$s (%2$s, akce: %3$s)', 'pneukarnik' ), $service->title, pneukarnik_price_label( $service ), $promotion->title );
+		return sprintf( __( '%1$s (%2$s, akce: %3$s)', 'pneukarnik' ), $service->title, $price, $promotion->title );
 	}
-	$by_vehicle = $service->price_by_vehicle || null === $service->price;
-	return $by_vehicle
-		/* translators: 1: název Služby, 2: akční cena */
-		? sprintf( __( '%1$s (akce %2$s)', 'pneukarnik' ), $service->title, pneukarnik_amount( $promotion->price ) )
+	return null === $regular
+		/* translators: 1: název Služby, 2: akční cena, např. od 990 Kč */
+		? sprintf( __( '%1$s (akce %2$s)', 'pneukarnik' ), $service->title, $from( $promotion->price ) )
 		/* translators: 1: název Služby, 2: akční cena, 3: běžná cena, např. od 1 690 Kč */
-		: sprintf( __( '%1$s (akce %2$s, běžně %3$s)', 'pneukarnik' ), $service->title, pneukarnik_amount( $promotion->price ), pneukarnik_price_label( $service ) );
+		: sprintf( __( '%1$s (akce %2$s, běžně %3$s)', 'pneukarnik' ), $service->title, $from( $promotion->price ), $price );
 }
 
 /**

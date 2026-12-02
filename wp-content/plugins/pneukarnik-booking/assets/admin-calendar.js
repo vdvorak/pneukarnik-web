@@ -9,7 +9,7 @@
  * @typedef {{ id: number, name: string, duration: number, online: boolean }} Service
  * @typedef {{ from: string, to: string }} Block
  * @typedef {{ id: number, name: string, duration: number, price: number | null, price_from: boolean }} BookedService
- * @typedef {{ id: number, status: string, source: string, date: string, time_start: string, time_end: string, services: BookedService[], name: string, company: string, phone: string, email: string, plate: string, vehicle: string, note: string, leasing: boolean, leasing_company: string, stored_wheels: boolean, created_at: string, cancelled_at: string | null, cancel_reason: string }} Booking
+ * @typedef {{ id: number, status: string, source: string, date: string, time_start: string, time_end: string, services: BookedService[], name: string, company: string, phone: string, email: string, plate: string, note: string, leasing: boolean, leasing_company: string, stored_wheels: boolean, created_at: string, cancelled_at: string | null, cancel_reason: string }} Booking
  * @typedef {{ date: string, hours: Block[] | null, note: string, bookings: Booking[] }} Day
  * @typedef {{ code: string, data?: { status: number, errors?: Record<string, string> } }} ApiError
  * @typedef {{ ok: boolean, status: number, data: any }} ApiResult
@@ -341,7 +341,6 @@ function init() {
 			['Telefon', booking.phone ? h('a', { href: `tel:${booking.phone.replace(/[^\d+]/g, '')}` }, booking.phone) : ''],
 			['E‑mail', booking.email ? h('a', { href: `mailto:${booking.email}` }, booking.email) : ''],
 			['SPZ', booking.plate],
-			['Vozidlo', booking.vehicle],
 			['Poznámka', booking.note],
 			['Leasing', booking.leasing ? booking.leasing_company || 'ano' : ''],
 			['Uskladněná kola', booking.stored_wheels ? 'ano, připravit' : ''],
@@ -423,10 +422,9 @@ function init() {
 			field('plate', 'SPZ', { autocomplete: 'off' }),
 			h(
 				'details',
-				{ open: Boolean(booking && (booking.company || booking.vehicle || booking.note || booking.leasing || booking.stored_wheels)) },
+				{ open: Boolean(booking && (booking.company || booking.note || booking.leasing || booking.stored_wheels)) },
 				h('summary', {}, 'Další údaje'),
 				field('company', 'Firma'),
-				field('vehicle', 'Značka a model'),
 				field('note', 'Poznámka'),
 				h('p', {}, h('label', {}, h('input', { type: 'checkbox', name: 'leasing', checked: Boolean(booking?.leasing) }), ' Vozidlo na leasing')),
 				leasingCompany,
@@ -465,7 +463,6 @@ function init() {
 				email: input('email').value,
 				plate: input('plate').value,
 				company: input('company').value,
-				vehicle: input('vehicle').value,
 				note: /** @type {HTMLTextAreaElement} */ (form.elements.namedItem('note')).value,
 				leasing: input('leasing').checked,
 				leasing_company: input('leasing').checked ? input('leasing_company').value : '',

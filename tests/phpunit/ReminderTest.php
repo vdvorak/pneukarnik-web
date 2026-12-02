@@ -135,7 +135,6 @@ class ReminderTest extends Pneukarnik_REST_Test_Case {
 				'phone'         => '+420 603 123 456',
 				'email'         => 'jan@example.test',
 				'plate'         => '1AB2345',
-				'vehicle'       => '',
 				'service_ids'   => [ $this->tyres, $storage ],
 				'stored_wheels' => true,
 			],

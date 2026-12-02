@@ -36,7 +36,6 @@ class DaySheetTest extends Pneukarnik_REST_Test_Case {
 				'name'            => 'Jiří Šťastný',
 				'company'         => 'Účetnictví Říha s.r.o.',
 				'plate'           => '1AB 2345',
-				'vehicle'         => 'Škoda Octavia',
 				'phone'           => '603 123 456',
 				'note'            => 'Přiveze kola, ať je připravíte. Žluťoučký kůň úpěl ďábelské ódy.',
 				'leasing'         => true,
@@ -58,7 +57,7 @@ class DaySheetTest extends Pneukarnik_REST_Test_Case {
 		$this->assertStringStartsWith( '%PDF-', $pdf );
 		$this->assertStringContainsString( '+DejaVuSansCondensed', $pdf, 'font s češtinou je vložený' );
 		$text = self::text_of( $pdf );
-		foreach ( [ 'Rezervace – pondělí 1. 3. 2027', 'Pracovní doba 8:00–12:00', '9:00–10:00', 'Přezutí', 'Jiří Šťastný', 'Účetnictví Říha s.r.o.', '1AB2345', 'Škoda Octavia', '603 123 456', 'Leasing: ČSOB Leasing', 'Žluťoučký kůň' ] as $expected ) {
+		foreach ( [ 'Rezervace – pondělí 1. 3. 2027', 'Pracovní doba 8:00–12:00', '9:00–10:00', 'Přezutí', 'Jiří Šťastný', 'Účetnictví Říha s.r.o.', '1AB2345', '603 123 456', 'Leasing: ČSOB Leasing', 'Žluťoučký kůň' ] as $expected ) {
 			$this->assertStringContainsString( self::cp1250( $expected ), $text, $expected );
 		}
 		$this->assertStringNotContainsString( self::cp1250( 'Zrušený Zákazník' ), $text );

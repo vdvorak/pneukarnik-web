@@ -32,8 +32,7 @@ class CreateBookingTest extends Pneukarnik_REST_Test_Case {
 			self::MONDAY,
 			'09:00',
 			[
-				'vehicle' => 'Škoda Octavia',
-				'note'    => "Řádek 1\nŘádek 2",
+				'note' => "Řádek 1\nŘádek 2",
 			]
 		);
 
@@ -97,7 +96,6 @@ class CreateBookingTest extends Pneukarnik_REST_Test_Case {
 			'SPZ znaky'        => [ 'plate', '1AB*2345', 'invalid' ],
 			'dlouhé jméno'     => [ 'name', str_repeat( 'a', 121 ), 'too_long' ],
 			'dlouhý telefon'   => [ 'phone', '603-123-456' . str_repeat( '-', 40 ), 'too_long' ],
-			'dlouhý vůz'       => [ 'vehicle', str_repeat( 'a', 101 ), 'too_long' ],
 			'dlouhá pozn.'     => [ 'note', str_repeat( 'a', 1001 ), 'too_long' ],
 			'souhlas ne'       => [ 'consent_gdpr', false, 'required' ],
 			'datum'            => [ 'date', '2027-02-30', 'invalid' ],

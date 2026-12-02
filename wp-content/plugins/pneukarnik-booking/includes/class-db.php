@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Pneukarnik_DB {
 
 	private const DB_VERSION_OPTION = 'pneukarnik_db_version';
-	private const DB_VERSION        = '1.17';
+	private const DB_VERSION        = '1.18';
 
 	/** Testy běží uvnitř transakce WP test suite, transakce pluginu pak používají savepoint. */
 	private static bool $savepoints = false;
@@ -119,6 +119,15 @@ class Pneukarnik_DB {
 		// 1.16 → 1.17: Nabídky a připomínky jen s výslovným souhlasem, bez Žádosti o hodnocení (ADR 0004).
 		if ( $installed && version_compare( (string) $installed, '1.17', '<' ) ) {
 			self::drop_soft_opt_in();
+		}
+
+		// 1.17 → 1.18: Rezervace nemá značku a model vozidla, i s dosavadními údaji (dbDelta sloupce nemaže).
+		if ( $installed && version_compare( (string) $installed, '1.18', '<' ) ) {
+			global $wpdb;
+			$table = self::bookings_table();
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, 'vehicle' ) ) ) {
+				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP COLUMN vehicle', $table ) );
+			}
 		}
 
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
@@ -274,7 +283,6 @@ class Pneukarnik_DB {
 			customer_email          VARCHAR(255) NOT NULL,
 			customer_phone          VARCHAR(50)  NOT NULL,
 			customer_note           TEXT         DEFAULT NULL,
-			vehicle                 VARCHAR(100) DEFAULT NULL,
 			leasing                 TINYINT(1)   NOT NULL DEFAULT 0,
 			leasing_company         VARCHAR(255) DEFAULT NULL,
 			stored_wheels           TINYINT(1)   NOT NULL DEFAULT 0,

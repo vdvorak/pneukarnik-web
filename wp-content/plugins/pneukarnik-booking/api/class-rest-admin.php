@@ -253,7 +253,6 @@ class Pneukarnik_Rest_Admin {
 			'phone'           => $booking['customer_phone'],
 			'email'           => $booking['customer_email'],
 			'plate'           => $booking['customer_plate'],
-			'vehicle'         => (string) $booking['vehicle'],
 			'note'            => (string) $booking['customer_note'],
 			'leasing'         => $booking['leasing'],
 			'leasing_company' => (string) $booking['leasing_company'],

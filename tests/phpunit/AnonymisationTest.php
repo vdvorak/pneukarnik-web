@@ -16,7 +16,6 @@ class AnonymisationTest extends Pneukarnik_REST_Test_Case {
 		'phone'           => '',
 		'email'           => 'anonymized@deleted.invalid',
 		'plate'           => '[anonymizováno]',
-		'vehicle'         => '',
 		'note'            => '',
 		'leasing_company' => '',
 		'cancel_reason'   => '',
@@ -52,7 +51,6 @@ class AnonymisationTest extends Pneukarnik_REST_Test_Case {
 					'company'         => 'Firma s.r.o.',
 					'email'           => 'firma@example.test',
 					'plate'           => '1AB 2345',
-					'vehicle'         => 'Škoda Octavia',
 					'note'            => 'Volat předem',
 					'leasing'         => true,
 					'leasing_company' => 'ČSOB Leasing',
@@ -60,7 +58,7 @@ class AnonymisationTest extends Pneukarnik_REST_Test_Case {
 				]
 			)
 		);
-		$cancelled = $this->admin_booking( $this->admin_book( $this->tyres, self::MONDAY, '10:00', [ 'vehicle' => 'Fabia' ] ) );
+		$cancelled = $this->admin_booking( $this->admin_book( $this->tyres, self::MONDAY, '10:00', [ 'note' => 'Fabia' ] ) );
 		$this->rest( 'POST', "/admin/bookings/{$cancelled['id']}/cancel", [ 'reason' => 'Pan Novák je nemocný' ] );
 		$cancelled = $this->booking( $cancelled['id'] );
 

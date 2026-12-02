@@ -37,7 +37,6 @@ class Pneukarnik_Booking {
 		'leasing_company' => 120,
 		'phone'           => 30,
 		'email'           => 254,
-		'vehicle'         => 100,
 		'note'            => 1000,
 	];
 
@@ -61,10 +60,21 @@ class Pneukarnik_Booking {
 	}
 
 	/**
+	 * Ukazuje výběr Služeb v rezervaci ceny a Akce? Provozovatel to zapíná v Nastavení, výchozí je jen název.
+	 */
+	public static function prices_in_selection(): bool {
+		return (bool) get_option( 'pneukarnik_booking_show_prices', '0' );
+	}
+
+	public static function save_prices_in_selection( bool $show ): void {
+		update_option( 'pneukarnik_booking_show_prices', $show ? '1' : '0' );
+	}
+
+	/**
 	 * Vytvoří Rezervaci.
 	 *
 	 * Vstup: service_ids (seznam 1..n), date (Y-m-d), time (HH:MM), name, phone, email, plate,
-	 * volitelně company, vehicle, note, leasing + leasing_company (povinná s leasingem),
+	 * volitelně company, note, leasing + leasing_company (povinná s leasingem),
 	 * stored_wheels (z webu se uloží, jen když se na ně ptá některá ze Služeb), consent_gdpr (povinný jen z webu),
 	 * consent_offers (souhlas s Nabídkami a připomínkami pro e‑mail Rezervace, jen z webu, nezaškrtnutý
 	 * nic nemění, viz Pneukarnik_Subscriptions).
@@ -470,7 +480,7 @@ class Pneukarnik_Booking {
 	}
 
 	/**
-	 * @param array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,vehicle:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool} $input
+	 * @param array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool} $input
 	 * @param list<Pneukarnik_Service> $services
 	 * @return array{ok:true,id:int,cancel_token:string,confirmation_token:string}|array{ok:false,code:string,status:int}
 	 */
@@ -487,7 +497,7 @@ class Pneukarnik_Booking {
 	/**
 	 * Část insert_if_free uvnitř otevřené transakce. Vždy ji ukončí (commit nebo rollback).
 	 *
-	 * @param array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,vehicle:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool} $input
+	 * @param array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool} $input
 	 * @param list<Pneukarnik_Service> $services
 	 * @return array{ok:true,id:int,cancel_token:string,confirmation_token:string}|array{ok:false,code:string,status:int}
 	 */
@@ -512,7 +522,6 @@ class Pneukarnik_Booking {
 				'customer_email'     => strtolower( $input['email'] ),
 				'customer_phone'     => $input['phone'],
 				'customer_note'      => '' !== $input['note'] ? $input['note'] : null,
-				'vehicle'            => '' !== $input['vehicle'] ? $input['vehicle'] : null,
 				'leasing'            => $input['leasing'] ? 1 : 0,
 				'leasing_company'    => $input['leasing'] ? $input['leasing_company'] : null,
 				'stored_wheels'      => $input['stored_wheels'] && ( self::SOURCE_WEB !== $source || self::asks_stored_wheels( $services ) ) ? 1 : 0,
@@ -632,7 +641,7 @@ class Pneukarnik_Booking {
 	 * ověřit, že úsek nepřekrývá jinou potvrzenou Rezervaci, a zapsat. Na jiný den se pošle
 	 * Připomínka Termínu znovu, k novému Termínu.
 	 *
-	 * @param array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,vehicle:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool} $input
+	 * @param array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool} $input
 	 * @param list<Pneukarnik_Service>|null $services Nové Služby, null = beze změny.
 	 * @return array{ok:true}|array{ok:false,code:string,status:int}
 	 */
@@ -673,7 +682,7 @@ class Pneukarnik_Booking {
 	}
 
 	/**
-	 * @param array{name:string,company:string,phone:string,email:string,plate:string,vehicle:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool} $input
+	 * @param array{name:string,company:string,phone:string,email:string,plate:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool} $input
 	 */
 	private static function write_contact( int $id, array $input ): void {
 		global $wpdb;
@@ -683,7 +692,7 @@ class Pneukarnik_Booking {
 	/**
 	 * Sloupce kontaktu a údajů o vozidle, které Provozovatel upravuje.
 	 *
-	 * @param array{name:string,company:string,phone:string,email:string,plate:string,vehicle:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool} $input
+	 * @param array{name:string,company:string,phone:string,email:string,plate:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool} $input
 	 * @return array<string, string|int|null>
 	 */
 	private static function contact_columns( array $input ): array {
@@ -694,7 +703,6 @@ class Pneukarnik_Booking {
 			'customer_email'   => strtolower( $input['email'] ),
 			'customer_phone'   => $input['phone'],
 			'customer_note'    => '' !== $input['note'] ? $input['note'] : null,
-			'vehicle'          => '' !== $input['vehicle'] ? $input['vehicle'] : null,
 			'leasing'          => $input['leasing'] ? 1 : 0,
 			'leasing_company'  => $input['leasing'] ? $input['leasing_company'] : null,
 			'stored_wheels'    => $input['stored_wheels'] ? 1 : 0,
@@ -717,7 +725,6 @@ class Pneukarnik_Booking {
 			'phone'           => $booking['customer_phone'],
 			'email'           => $booking['customer_email'],
 			'plate'           => $booking['customer_plate'],
-			'vehicle'         => (string) $booking['vehicle'],
 			'note'            => (string) $booking['customer_note'],
 			'leasing'         => $booking['leasing'],
 			'leasing_company' => (string) $booking['leasing_company'],
@@ -744,7 +751,7 @@ class Pneukarnik_Booking {
 	 * Provozovatel je zadat nemusí.
 	 *
 	 * @param array<mixed> $data
-	 * @return array{0:array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,vehicle:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool},1:array<string,string>}
+	 * @return array{0:array{service_ids:list<int>,date:string,time:string,name:string,company:string,phone:string,email:string,plate:string,note:string,leasing:bool,leasing_company:string,stored_wheels:bool,consent_gdpr:bool,consent_offers:bool},1:array<string,string>}
 	 */
 	private static function validate_fields( array $data, bool $online ): array {
 		$errors = [];
@@ -810,9 +817,6 @@ class Pneukarnik_Booking {
 		$plate = strtoupper( (string) preg_replace( '/[\s\-]/', '', $text( 'plate' ) ) );
 		$check( 'plate', $plate, $online, static fn( string $v ): bool => (bool) preg_match( '/^[A-Z0-9]{2,10}$/', $v ) );
 
-		$vehicle = sanitize_text_field( $text( 'vehicle' ) );
-		$check( 'vehicle', $vehicle, false );
-
 		$note = sanitize_textarea_field( $text( 'note' ) );
 		$check( 'note', $note, false );
 
@@ -835,7 +839,6 @@ class Pneukarnik_Booking {
 				'phone'           => $phone,
 				'email'           => $email,
 				'plate'           => $plate,
-				'vehicle'         => $vehicle,
 				'note'            => $note,
 				'leasing'         => $leasing,
 				'leasing_company' => $leasing_company,
@@ -925,7 +928,6 @@ class Pneukarnik_Booking {
 			'customer_email'   => $row['customer_email'],
 			'customer_phone'   => $row['customer_phone'],
 			'customer_note'    => $row['customer_note'],
-			'vehicle'          => $row['vehicle'] ?? null,
 			'leasing'          => (bool) $row['leasing'],
 			'leasing_company'  => $row['leasing_company'],
 			'stored_wheels'    => (bool) $row['stored_wheels'],

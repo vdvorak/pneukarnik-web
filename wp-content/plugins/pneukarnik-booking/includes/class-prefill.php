@@ -56,7 +56,7 @@ final class Pneukarnik_Prefill {
 	 * neexistuje nebo je anonymizovaná). Služby jen ty, které jde dál rezervovat online,
 	 * u Připomínky jen sezónní a jen pokud nějaká zbude.
 	 *
-	 * @return array{name:string,phone:string,email:string,plate:string,vehicle:string,service_ids?:list<int>,stored_wheels?:bool}|null
+	 * @return array{name:string,phone:string,email:string,plate:string,service_ids?:list<int>,stored_wheels?:bool}|null
 	 */
 	public static function details( mixed $token ): ?array {
 		if ( ! is_string( $token ) || ! preg_match( '/^([1-9][0-9]*)\.([0-9a-f]{64})$/', $token, $m ) ) {
@@ -74,11 +74,10 @@ final class Pneukarnik_Prefill {
 			return null;
 		}
 		$contact = [
-			'name'    => (string) $booking['customer_name'],
-			'phone'   => (string) $booking['customer_phone'],
-			'email'   => (string) $booking['customer_email'],
-			'plate'   => (string) $booking['customer_plate'],
-			'vehicle' => (string) $booking['vehicle'],
+			'name'  => (string) $booking['customer_name'],
+			'phone' => (string) $booking['customer_phone'],
+			'email' => (string) $booking['customer_email'],
+			'plate' => (string) $booking['customer_plate'],
 		];
 		if ( self::SCOPE_BOOKING === $scope ) {
 			return $contact + [

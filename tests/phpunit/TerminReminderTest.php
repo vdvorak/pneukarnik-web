@@ -187,7 +187,8 @@ class TerminReminderTest extends Pneukarnik_REST_Test_Case {
 
 		$mail = $this->mail_to( 'jan@example.test' );
 		$this->assertSame( 'Připomínka: zítra v 9:00 vás čekáme', $mail['subject'] );
-		$this->assertStringContainsString( '9:00–10:30', $mail['text'] );
+		$this->assertStringContainsString( 'pondělí 1. 3. 2027 v 9:00', $mail['text'] );
+		$this->assertStringNotContainsString( '10:30', $mail['text'], 'Zákazník vidí jen začátek Termínu' );
 		$this->assertStringContainsString( 'Přezutí', $mail['text'] );
 		$this->assertStringContainsString( 'Vyvážení', $mail['text'] );
 		$this->assertStringContainsString( 'Hlavní 1, Brno', $mail['text'] );
