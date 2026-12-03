@@ -1,6 +1,6 @@
 # Přepnutí na nový web
 
-Checklist pro #23. Nový web nahradí starý **ve stejné instalaci WordPressu a databázi**: obsah se připraví na testovací kopii (tabulky `tstpk_`) a ostrý web při přepnutí přejde na její tabulky. Staré tabulky živého webu (`hwjcw_`) zůstanou beze změny a převod (#21) z nich znovu načte Rezervace a souhlasy. Kroky označené „ověřeno“ prošly zkouškou nad zálohou živé databáze (`make zkouska` a Výsledek zkoušky přepnutí níže).
+Checklist pro #23. **Přepnuto 2026‑12‑03.** Ostrým webem se stala **testovací kopie, jak je**: její adresář `test` (soubory) a tabulky `tstpk_` ve stejné databázi. Při přepnutí se do ní natáhla data ze starého webu (převod #21) a Document root domény `pneukarnik.cz` se změnil z `public_html/www` na `public_html/test`. Starý web (adresář `www`, tabulky `hwjcw_`) zůstal beze změny jako archiv a cesta zpět. Kroky označené „ověřeno“ prošly zkouškou nad zálohou živé databáze.
 
 ## Zkouška lokálně
 
@@ -14,7 +14,7 @@ make zkouska-down                   # po zkoušce smazat, jsou tam osobní údaj
 
 ## Rozhodnout před přepnutím
 
-- **Kde připravit obsah:** na testovací kopii (rozhodnuto 2026‑10‑22, obsah tam je). Ostrý web při přepnutí přejde na její tabulky `tstpk_` (změna `$table_prefix`), staré `hwjcw_` zůstanou jako archiv a cesta zpět. Rezervace, souhlasy a Rozesílky kopie se zahodí a převedou se znovu z čerstvé staré tabulky, ať na ostrém webu nezůstane nic zkušebního ani Rezervace zrušená na starém webu po vytvoření kopie.
+- **Kde připravit obsah:** na testovací kopii (rozhodnuto 2026‑10‑22, obsah tam je). **Jak přepnout:** doménou na kopii (rozhodnuto 2026‑12‑02), ne nahráním nového webu do `www` se změnou `$table_prefix`. Kopie už běží na WordPressu 7.1 a PHP 8.3, do `www` se nic nenahrává a starý web v něm zůstane celý jako cesta zpět. Rezervace, souhlasy a Rozesílky kopie se zahodí a převedou se znovu z čerstvé staré tabulky, ať na ostrém webu nezůstane nic zkušebního ani Rezervace zrušená na starém webu po vytvoření kopie.
 - **E‑mail s novým odkazem na Zrušení** převedeným budoucím Rezervacím: ano (rozhodl vývojář s Provozovatelem). Na kopii převádět bez e‑mailu, naostro s ním.
 - **Zálohy ostrého webu.** Všechny Rezervace a souhlasy jsou jen v databázi. Zjistit u Webglobe, jak často a jak dlouho databázi zálohují a jak se záloha obnoví. Když to nestačí (třeba jen týden zpětně), domluvit vlastní pravidelný export.
 - **Cron na hostingu.** Zjistit, jestli Webglobe umí spouštět naplánovaný příkaz (cron). Plánované úlohy pluginu (anonymizace, Připomínky přezutí a Termínu, Rozesílky, recenze) jinak běží přes WP‑Cron, tedy jen když někdo otevře web a web si úspěšně zavolá sám sebe.
@@ -146,62 +146,83 @@ Služby, Průvodci, Nastavení a oba účty jsou na kopii doplněné podle odpov
 - [ ] Cron je vypnutý. Anonymizaci, Připomínky přezutí a Termínu, Rozesílky a recenze jde spustit ručně, když je potřeba vyzkoušet: plugin WP Crontrol, nebo dočasně `DISABLE_WP_CRON` na `false`.
 - [ ] Návrat zpět (nacvičení): znovu nahrát soubory a `kopie.sql` podle kroků 5 a 6 a v phpMyAdminu smazat tabulky `tstpk_`, které přidal nový plugin (`tstpk_pneukarnik_booking_services`, `…_day_exceptions`, `…_subscriptions`). Starý web na kopii musí naběhnout, pak krok 7 zopakovat. Proto `kopie/` lokálně smaž až po této zkoušce.
 
-**Tabulky `tstpk_` nemazat:** při přepnutí se z nich stane ostrý web. Adresář subdomény a lokální `kopie/` se mažou až v kroku 10 přepnutí, všude jsou osobní údaje zákazníků.
+**Tabulky `tstpk_`, adresář `test` ani subdoménu `test` nemazat:** od přepnutí jsou to ostrý web. Lokální `kopie/` se maže po přepnutí, jsou v něm osobní údaje zákazníků.
 
-## Přepnutí (mimo sezónu, cíl leden–únor 2027)
+## Přepnutí (provedeno 2026‑12‑03)
 
-Ostrý web přejde na tabulky testovací kopie: v jeho `wp-config.php` se změní `$table_prefix` z `hwjcw_` na `tstpk_`. Obsah, Nastavení a účty z kopie tak platí rovnou. Staré tabulky `hwjcw_` přepnutí nemění (ověřeno součty), zůstanou jako archiv a cesta zpět. Rezervace a souhlasy se převedou znovu z čerstvé staré tabulky.
+Ostrým webem se stala testovací kopie: Document root domény `pneukarnik.cz` ukazuje na `public_html/test`. Data se natáhla přímo na hostingu (phpMyAdmin, administrace WordPressu), bez Dockeru: SQL vyprázdní zkušební data kopie a zkopíruje čerstvou starou tabulku Rezervací, plugin Better Search Replace přepíše adresy kopie a tlačítko Převod ze starého webu načte Rezervace a souhlasy. Adresář `www` a tabulky `hwjcw_` přepnutí nemění, zůstávají jako archiv a cesta zpět. `make ostry` a `make deploy-ostry` (přepnutí změnou `$table_prefix` v `www`) se nepoužily.
 
-**Potřebuješ:** totéž co pro kopii (administrace Webglobe, phpMyAdmin, SFTP, FTPS přes `lftp` s přístupem do `/public_html/www`, Docker) a zhruba dvě hodiny večer. Kopie musí být hotová: co se na ní uloží po exportu v kroku 3, na ostrý web nepřejde. Na kopii se nezadávají skutečné Rezervace, Rezervace, souhlasy a Rozesílky kopie se v kroku 3 zahodí.
+**Potřebuješ:** administraci Webglobe (Nastavení webserveru, PHP, phpMyAdmin), FTPS (`lftp`, přístup jako `make deploy-test`), administraci kopie a asi hodinu. Na kopii je poslední verze šablony a pluginu (`make deploy-test`).
 
-1. [ ] **Zálohy:** živý web Duplicatorem (soubory i databáze), archiv stáhnout. phpMyAdmin → Exportovat celou databázi.
-2. [ ] **Údržba:** do `www` (SFTP) nahrát soubor `.maintenance` s obsahem `<?php $upgrading = time();`. Web i administrace ukazují „Probíhá plánovaná údržba“: starý web nepřijme Rezervaci a nový plugin nic nenačte, dokud se v kroku 6 nepřepne prefix (starý plugin `pneukarnik-booking` je na živém webu aktivní, nové soubory by jinak hned dorovnaly tabulky `hwjcw_`).
-3. [ ] **Export kopie:** phpMyAdmin → Struktura → filtr `tstpk_` → Zaškrtnout vše → Se zaškrtnutými: Exportovat (SQL). V repu:
+### Předem
+
+- [x] Webglobe → **Nastavení webserveru → Konfigurace web serveru pro doménu → Document root**: tady se mění adresář domény (dnes `public_html/www`). Změna se projeví za několik minut, nejpozději do hodiny. Pozor: **Migrace FTP dat** je kopírování z cizího FTP, s přepnutím nemá nic společného a má předvyplněný cíl `/public_html/www`.
+- [x] Verzi PHP domény zapsat (návrat zpět). PHP patří doméně, ne adresáři.
+- [x] Na kopii nainstalovat a aktivovat plugin **Better Search Replace**.
+- [x] IP: `REMOTE_ADDR` na hostingu je skutečná IP návštěvníka (ověřeno 2026‑12‑02), limit Rezervací podle IP funguje bez úprav.
+- [x] Generálka nad čerstvým exportem celé databáze (phpMyAdmin → Export, 2026‑12‑03) lokálně na MySQL 5.7: kroky 3, 4 (jako `wp search-replace` jen nad `tstpk_`) a převod s pluginem z repa. Výsledek níže, sedí s ostrým převodem.
+
+### Postup
+
+1. [x] **Údržba starého webu:** do `/public_html/www/` nahrát `.maintenance` s obsahem `<?php $upgrading = time();`:
    ```sh
-   make ostry DUMP=~/Downloads/…_tstpk.sql
+   echo '<?php $upgrading = time();' > /tmp/.maintenance
+   lftp -u vdvorak.pneukarnik.cz ftp://ftp.pneukarnik.cz -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate false; put /tmp/.maintenance -o /public_html/www/.maintenance; bye"
    ```
-   Vznikne `ostry/` (v gitu ignorovaný, jsou v něm osobní údaje): `ostry.sql` s adresami `https://pneukarnik.cz`, zapnutou indexací a bez Rezervací, souhlasů a Rozesílek kopie, a `ostry/wordpress/` s jádrem WordPressu ve verzi, pro kterou je databáze. Skript sám zkontroluje, že `ostry.sql` vytváří a maže jen tabulky `tstpk_`, nikde v něm není `hwjcw_` ani adresa kopie.
-4. [ ] **Import:** phpMyAdmin → Import → `ostry/ostry.sql` (přes 18 MB: `gzip` a importovat `.sql.gz`). Nahradí tabulky `tstpk_`, `hwjcw_` nemění. Testovací kopie od teď přesměrovává na pneukarnik.cz.
-5. [ ] **Staré Rezervace:** phpMyAdmin → SQL:
+   `pneukarnik.cz` ukazuje hlášku o údržbě, starý web nepřijme Rezervaci.
+2. [x] **Záloha:** phpMyAdmin → databáze → Export → Rychlý, SQL → Proveď.
+3. [x] **Data:** phpMyAdmin → databáze (klik vlevo, jinak `#1046 No database selected`) → SQL:
    ```sql
+   TRUNCATE tstpk_pneukarnik_bookings;
+   TRUNCATE tstpk_pneukarnik_booking_services;
+   TRUNCATE tstpk_pneukarnik_subscriptions;
+   TRUNCATE tstpk_pneukarnik_mailings;
+   TRUNCATE tstpk_pneukarnik_mailing_recipients;
    SET SESSION sql_mode = '';
    DROP TABLE IF EXISTS tstpk_reservations;
    CREATE TABLE tstpk_reservations LIKE hwjcw_reservations;
    INSERT INTO tstpk_reservations SELECT * FROM hwjcw_reservations;
    SELECT (SELECT COUNT(*) FROM hwjcw_reservations) AS stara, (SELECT COUNT(*) FROM tstpk_reservations) AS kopie;
    ```
-   Obě čísla musí být stejná. Bez `sql_mode` MySQL odmítne staré řádky s datem `0000-00-00`, tabulka zůstane prázdná a převod pak nic nepřevede (ověřeno).
-6. [ ] **Soubory v `www`:**
-   - Webglobe → Hosting → Web → `www`: PHP 8.3 (nejméně 8.1).
-   - `make deploy-ostry` (`docker/deploy/deploy-ostry.sh`): jádro z `ostry/wordpress` (`wp-admin` a `wp-includes` se zrcadlí i s mazáním, soubory v kořeni se přepíšou), šablona a plugin, smaže `wp-content/advanced-cache.php` (W3 Total Cache). Ostatní soubory (`wp-content/uploads`, staré pluginy a šablona, `wp-config.php`) nechá.
-   - `wp-config.php` (SFTP): `$table_prefix = 'tstpk_';` a smazat řádek `define('WP_CACHE', true); // Added by W3 Total Cache`. Nic dalšího, přístupy k databázi platí.
-   - `.htaccess`: smazat bloky `# BEGIN W3TC …` až `# END W3TC …`, blok WordPressu a ostatní nechat. `aios-bootstrap.php` v kořeni nemazat, může ho načítat `.user.ini`.
-7. [ ] **Spuštění:** smazat `.maintenance` a přihlásit se (účty z kopie). Když WordPress nabídne „Aktualizovat databázi“, potvrdit, pak Nástěnka → Aktualizace → Překlady. Nastavení → Trvalé odkazy → Uložit. Nástroje → Stav webu bez kritických problémů.
-8. [ ] **E‑mail funguje:** WP Mail SMTP → Nástroje → Testovací e‑mail na vlastní adresu dojde. Musí to být před převodem: e‑mail s novým odkazem na Zrušení převod pošle jen jednou, Rezervacím převedeným při nefunkční poště ho znovu nepošle.
-9. [ ] **Převod:** Rezervace → Převod ze starého webu **s e‑mailem** Zákazníkům. V reportu musí být Služby přeskočené (vazba z kopie), počet odeslaných e‑mailů rovný budoucím Rezervacím. Chybné Rezervace a budoucí překryvy vyřešit se Zákazníky telefonicky.
-10. [ ] **Kopie pryč:** smazat subdoménu `test` a její adresář (běží nad stejnými tabulkami jako ostrý web). Lokálně smazat `kopie/` a `ostry/`.
-11. [ ] Zkušební Rezervace na vlastní adresu v Gmailu a na Seznamu (SPF, DKIM, DMARC jako v kroku 8 kopie), Zrušení odkazem z e‑mailu, PDF přehled, iCal. Rezervaci pak zrušit.
-12. [ ] Kontrola přesměrování: všechny adresy z `docs/stare-url.md` vrátí 301 na stránku s 200. Staré Služby `/service/…` vedou na detail své Služby, ne na Úvod jako v tabulce (ta platí pro vývojový web bez těch Služeb). Ověřeno zkouškou (57 adres).
-13. [ ] Sitemapa (`/wp-sitemap.xml`) do Search Console (doména už má ověření v DNS, zjistit, čí účet). Adresy z přehledu Stránky doplnit do `docs/stare-url.md`.
-14. [ ] Plánované úlohy běží: Nástroje → Stav webu bez chyby „smyčkový požadavek“ (loopback) a v pluginu WP Crontrol žádná úloha `pneukarnik_…` po termínu. Když hosting cron umí: do `wp-config.php` `define( 'DISABLE_WP_CRON', true );` a na hostingu každých 15 minut spouštět `wp-cron.php` (např. `wget -q -O - https://pneukarnik.cz/wp-cron.php?doing_wp_cron`). Pak znovu ověřit ve WP Crontrol.
-15. [ ] Zálohy podle rozhodnutí výše (Webglobe, případně vlastní export) běží a jedna obnova je vyzkoušená.
-16. [ ] **Úklid** (po pár dnech provozu, až nebude potřeba cesta zpět): v `www` smazat `/nova/`, staré pluginy (Pods, Timber, Complianz, W3 Total Cache, Contact Form 7, Email Log, Duplicator), starou šablonu `tmechanics-theme`, `wp-content/cache` a `wp-content/w3tc-config`. WP Mail SMTP zůstává (je aktivní).
-17. [ ] **Archiv:** `hwjcw_reservations` exportovat (SQL mimo web) a zapsat datum ručního smazání tabulky za rok (zadání). Ostatní tabulky `hwjcw_` smazat (filtr `hwjcw_`) až po úklidu, dřív ne.
+   Obě čísla stejná. Mění jen tabulky `tstpk_`, `hwjcw_` čte. Bez `sql_mode` MySQL odmítne staré řádky s datem `0000-00-00` a tabulka zůstane prázdná (ověřeno). Dotaz jde spustit znovu. Kalendář nového webu je pak prázdný až do kroku 8.
+4. [x] **Administrace kopie** (`test.pneukarnik.cz/wp-admin`), v tomto pořadí:
+   - Rezervace → Nastavení → odškrtnout „Zákazníci mohou rezervovat online“ (nový web po spuštění nepřijme Rezervaci do Termínu, který ještě nepřevedená zabírá).
+   - Nastavení → Čtení → odškrtnout „Požádat vyhledávače, aby neindexovaly tento web“.
+   - Nástroje → Better Search Replace: `https://test.pneukarnik.cz` → `https://pneukarnik.cz`, vybrat **jen tabulky `tstpk_`** (seznam ukazuje i `hwjcw_`). Nejdřív zkušební běh, pak naostro. Generálka: 6 667 náhrad (většina ve starém logu e‑mailů), varování o třídách Astra (nastavení staré šablony) nevadí.
+5. [x] **Soubory kopie** v `/public_html/test/`: z `.htaccess` smazat blok s heslem (od `# Testovací kopie` po `</RequireAny>`), z `wp-config.php` blok `// Testovací kopie …` s `DISABLE_WP_CRON`, `WP_DEBUG`, `WP_DEBUG_LOG` a `WP_DEBUG_DISPLAY` (v souboru zapsané jako `define( 'WP_DEBUG', …` s mezerou), smazat `wp-content/debug.log`. Stáhnout přes `lftp get`, upravit `sed`em, zkontrolovat `diff` proti originálu, nahrát `put`. Dlouhé příkazy dát do skriptu, z terminálu se kopírují se zalomenými řádky.
+6. [x] **Přepnout doménu:** Document root `public_html/test` → Uložit, PHP domény 8.3. Čekat, dokud `pneukarnik.cz` neukáže nový web. Kontrola: na Úvodu žádný odkaz na `test.pneukarnik.cz`, žádné `noindex`, na Rezervaci náhradní hláška místo formuláře. (`test.pneukarnik.cz` na `pneukarnik.cz` nepřesměrovává, WordPress cizí host nepřesměruje. O kroku 4 to nic neříká.)
+7. [x] **Spuštění:** přihlásit se na `pneukarnik.cz/wp-admin` (účty z kopie). Nastavení → Obecné: obě adresy `https://pneukarnik.cz`. Nastavení → Trvalé odkazy → Uložit změny. Nástroje → Stav webu bez kritických problémů, PHP 8.3. WP Mail SMTP → Nástroje → test e‑mailu dojde. Musí to být před převodem: e‑mail s novým odkazem na Zrušení převod pošle jen jednou.
+8. [x] **Převod** (odsud už není návrat bez následků, e‑maily odejdou): Rezervace → Převod ze starého webu → zaškrtnout „Poslat nově převedeným budoucím Rezervacím e‑mail s novým odkazem na Zrušení“ → Spustit převod. Po kontrole reportu Rezervace → Nastavení → zaškrtnout „Zákazníci mohou rezervovat online“.
+   E‑mail „Nový odkaz ke zrušení rezervace na …“ dostane každá budoucí Rezervace jednou. Část budoucích Rezervací má adresu dílny (zadávala je dílna sama), ty e‑maily přijdou Provozovateli.
+
+### Po přepnutí
+
+9. [x] Zkušební Rezervace na vlastní adresu v Gmailu a na Seznamu (nesmí do spamu, SPF, DKIM, DMARC jako v kroku 8 kopie), Zrušení odkazem z e‑mailu, PDF přehled, iCal. Rezervaci pak zrušit. Kalendář: pár nejbližších dní porovnat s tím, co dílna čeká.
+10. [ ] Pluginy → Better Search Replace deaktivovat a smazat. Lokálně smazat pracovní soubory s `wp-config.php` (heslo k databázi), `kopie/` a export databáze (osobní údaje). `.htpasswd` mimo weby smazat.
+11. [ ] Kontrola přesměrování: všechny adresy z `docs/stare-url.md` vrátí 301 na stránku s 200. Staré Služby `/service/…` vedou na detail své Služby. Ověřeno zkouškou (57 adres).
+12. [ ] Sitemapa (`/wp-sitemap.xml`) do Search Console (doména už má ověření v DNS, zjistit, čí účet). Adresy z přehledu Stránky doplnit do `docs/stare-url.md`.
+13. [ ] Plánované úlohy běží (`DISABLE_WP_CRON` je od kroku 5 pryč, běží WP‑Cron): Nástroje → Stav webu bez chyby „smyčkový požadavek“ (loopback) a v pluginu WP Crontrol žádná úloha `pneukarnik_…` po termínu. Když hosting cron umí: do `wp-config.php` `define( 'DISABLE_WP_CRON', true );` a na hostingu každých 15 minut `wget -q -O - https://pneukarnik.cz/wp-cron.php?doing_wp_cron`.
+14. [ ] Zálohy podle rozhodnutí výše (Webglobe, případně vlastní export) běží a jedna obnova je vyzkoušená.
+15. [ ] **Úklid** (po pár týdnech, až nebude potřeba cesta zpět): smazat obsah `/public_html/www` (starý web, zálohy s osobními údaji). Na ostrém webu smazat neaktivní pluginy z kopie (Pods, Timber …). WP Mail SMTP zůstává. Subdoména `test` zůstává, dokud Document root ukazuje na `public_html/test`: kdyby Webglobe s ní smazal i adresář, zmizí ostrý web.
+16. [ ] **Archiv:** `hwjcw_reservations` exportovat (SQL mimo web) a zapsat datum ručního smazání tabulky za rok (zadání). Ostatní tabulky `hwjcw_` smazat (filtr `hwjcw_`) až po úklidu.
 
 ## Návrat zpět
 
-Tabulky `hwjcw_` přepnutí nemění, návrat je hlavně o souborech:
+Starý web je celý v adresáři `www` a tabulkách `hwjcw_`, přepnutí je nemění:
 
-- [ ] `.maintenance` do `www` (krok 2).
-- [ ] `wp-config.php`: `$table_prefix = 'hwjcw_';` a zpět `define('WP_CACHE', true); // Added by W3 Total Cache`.
-- [ ] Z archivu Duplicatoru (krok 1) nahrát zpět `wp-admin`, `wp-includes`, soubory v kořeni (kromě `wp-config.php`), `wp-content/plugins/pneukarnik-booking`, `wp-content/advanced-cache.php` a `.htaccess`. Ostatní staré pluginy a šablona v `www` zůstaly, dokud neproběhl úklid (krok 16), potom nahrát i je.
-- [ ] Smazat `.maintenance`. Starý web běží s daty z okamžiku přepnutí. Rezervace vzniklé mezitím na novém webu (Rezervace → seznam od data přepnutí) přepsat do starého ručně.
-- Tabulky `tstpk_` nechat, přepnutí jde zopakovat od kroku 3.
-- Vyzkoušeno lokálně jen pro databázi (součty `hwjcw_` před a po přepnutí stejné). Starý web s obnovenými soubory se nezkoušel, obnova souborů z Duplicatoru je standardní.
+- [ ] Webglobe → Document root zpět na `public_html/www`, PHP domény na zapsanou verzi.
+- [ ] Smazat `/public_html/www/.maintenance` (krok 1). Starý web běží s daty z okamžiku přepnutí.
+- Po převodu (krok 8) dostali Zákazníci s budoucí Rezervací nový odkaz na Zrušení, který na starém webu nefunguje, a Rezervace vzniklé na novém webu je potřeba přepsat do starého ručně (Rezervace → Seznam od data přepnutí).
+
+## Výsledek přepnutí (2026‑12‑03)
+
+- Generálka nad exportem z téhož večera (poslední Rezervace 2026‑12‑03 13:43): SQL 4 375 = 4 375 řádků, 6 667 náhrad adres, v `tstpk_` nezůstala adresa kopie, DB pluginu 1.18, převod Služby 0 / 17 přeskočených, Rezervace 924 (2 chybné `0000-00-00`), souhlasy 103, opakovaný převod nic nepřidal, Úvod, Rezervace a Služby 200, součty tabulek `hwjcw_` před a po stejné.
+- Ostrý převod: Služby 0 převedeno / 17 přeskočeno, Rezervace 924 / 3 449 / 2 chybné (leo menachery a filip wańtuch, datum `0000-00-00`), souhlasy 103, e‑mailů s novým odkazem na Zrušení 16 (20 budoucích v exportu, dnešní s Termínem už za sebou e‑mail nedostanou). Žádné překryvy.
+- Rezervace s Termínem přesně před rokem (4 na 2025‑12‑03) převod vynechává, anonymizace by je hned smazala. Zůstávají ve staré tabulce.
 
 ## Výsledek zkoušky přepnutí (2026‑10‑22)
 
-Lokálně na MySQL 5.7: tabulky `hwjcw_` ze zálohy živého webu z 2026‑10‑06 a `tstpk_` z kopie s doplněným obsahem. Na staré tabulce nasimulovaný provoz po vytvoření kopie: nová Rezervace a zrušení jedné převedené. Pak kroky 3–5, web nad `tstpk_` a převod (krok 9).
+Lokálně na MySQL 5.7: tabulky `hwjcw_` ze zálohy živého webu z 2026‑10‑06 a `tstpk_` z kopie s doplněným obsahem. Na staré tabulce nasimulovaný provoz po vytvoření kopie: nová Rezervace a zrušení jedné převedené. Pak `make ostry`, import, kopie staré tabulky Rezervací, web nad `tstpk_` a převod (tehdejší postup se změnou `$table_prefix`).
 
 - `make ostry`: 6 656 adres kopie přepsaných, z kopie pryč 1 032 Rezervací (z toho 8 zkušebních), 94 souhlasů, WordPress 7.1.2.
 - Krok 5 bez `sql_mode` spadl na datu `0000-00-00` a nechal prázdnou tabulku, proto `SET SESSION sql_mode = ''`.
