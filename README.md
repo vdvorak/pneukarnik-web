@@ -7,6 +7,10 @@ Nový web [pneukarnik.cz](https://pneukarnik.cz) (Pneuservis a autoservis Jan K�
 - Revize převzatého pluginu: `docs/revize-pluginu.md`.
 - Přepnutí ze starého webu a jeho zkouška nad zálohou (`make zkouska`): `docs/prepnuti.md`.
 
+## Nasazení
+
+`make deploy` nahraje šablonu a plugin na ostrý web (FTPS, heslo se vyžádá). Jen z čistého `main` po `make check`. Databáze ani `wp-content/uploads` se nemění. Při změně CSS šablony zvyš `Version` v `wp-content/themes/pneukarnik/style.css`, jinak prohlížeče drží staré.
+
 ## Struktura
 
 ```
