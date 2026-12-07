@@ -24,9 +24,9 @@ test('Provozovatel klikne do volného místa, zadá telefonickou objednávku, up
 	await login(page);
 	await page.goto(`/wp-admin/admin.php?page=pneukarnik-booking&view=day&date=${day}`);
 
-	// Den 8–17 h: 9:00 je hodinu pod horním okrajem (1,2 px na minutu).
+	// Den 8–17 h: 9:00 je hodinu pod horním okrajem (1,8 px na minutu).
 	const body = page.locator(`.pnk-cal__body[data-date="${day}"]`);
-	await body.click({ position: { x: 40, y: 60 * 1.2 + 10 } });
+	await body.click({ position: { x: 40, y: 60 * 1.8 + 10 } });
 
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.getByRole('heading', { name: 'Nová rezervace' })).toBeVisible();
@@ -41,6 +41,7 @@ test('Provozovatel klikne do volného místa, zadá telefonickou objednávku, up
 	await expect(page.getByRole('status')).toHaveText('Rezervace zadána.');
 	const booking = page.locator('.pnk-cal__booking', { hasText: customer });
 	await expect(booking).toContainText('9:00–10:00');
+	await expect(booking).toContainText('603 123 456');
 
 	await booking.click();
 	await expect(dialog.getByText('Provozovatel')).toBeVisible();

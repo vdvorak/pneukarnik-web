@@ -1,7 +1,7 @@
 /*
 Theme Name: Pneukarník
 Description: Šablona webu Pneuservis a autoservis Jan Kárník. Obsah vykresluje serverově, rezervační pravidla patří pluginu pneukarnik-booking.
-Version: 0.2.0
+Version: 0.2.1
 Requires at least: 7.1
 Requires PHP: 8.1
 Text Domain: pneukarnik
@@ -632,6 +632,8 @@ a.ikona-info:hover,button.ikona-info:hover{background:var(--brand-primary);color
 .pole__napoveda{font-size:14px;color:var(--text-muted)}
 .pole__chyba{color:var(--danger);font-size:13px;font-weight:700}
 .pole__chyba:empty{display:none}
+/* Popisek, který Zákazník nesmí přehlédnout (název leasingové společnosti). */
+.pole__popisek--vyrazny{color:var(--danger)}
 .pole--siroke{grid-column:1 / -1}
 
 /* Checkbox systému: text vedle, tlumený. */

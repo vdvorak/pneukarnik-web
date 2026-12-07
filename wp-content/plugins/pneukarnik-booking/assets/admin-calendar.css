@@ -112,8 +112,8 @@
 	border-radius: 3px;
 	background: #c5d9ed;
 	color: #1d2327;
-	font-size: 12px;
-	line-height: 1.3;
+	font-size: 15px;
+	line-height: 1.35;
 	text-align: left;
 	cursor: pointer;
 }
@@ -138,7 +138,7 @@
 }
 
 .pnk-cal__dialog {
-	width: min(560px, calc(100vw - 32px));
+	width: min(720px, calc(100vw - 32px));
 	max-height: calc(100vh - 64px);
 	padding: 16px 20px;
 	border: 1px solid #c3c4c7;
@@ -156,7 +156,15 @@
 .pnk-cal__detail {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: 4px 16px;
+	gap: 6px 16px;
+	align-items: baseline;
+	font-size: 18px;
+	line-height: 1.4;
+}
+
+.pnk-cal__detail .pnk-cal__key {
+	font-size: 22px;
+	font-weight: 700;
 }
 
 .pnk-cal__detail dt {
@@ -201,6 +209,26 @@
 	display: flex;
 	gap: 8px;
 	margin-bottom: 0;
+}
+
+.pnk-cal__cancel.button {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	margin-left: auto;
+	border-color: #b32d2e;
+	color: #b32d2e;
+}
+
+.pnk-cal__cancel.button:hover,
+.pnk-cal__cancel.button:focus {
+	border-color: #8a2424;
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.pnk-cal__important {
+	color: #b32d2e;
 }
 
 .pnk-cal__danger.button-primary {

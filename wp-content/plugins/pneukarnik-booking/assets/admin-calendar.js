@@ -16,7 +16,7 @@
  */
 
 /** Výška jedné minuty v pixelech. */
-const PX_PER_MINUTE = 1.2;
+const PX_PER_MINUTE = 1.8;
 const DAY_NAMES = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
 const DAY_SHORT = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 
@@ -314,12 +314,13 @@ function init() {
 			{
 				type: 'button',
 				class: `pnk-cal__booking${booking.source === 'web' ? ' pnk-cal__booking--web' : ''}`,
-				style: `top:${top(startMinutes)};height:${Math.max(18, length * PX_PER_MINUTE - 2)}px`,
-				title: [summary, booking.services.map((s) => s.name).join(', '), booking.plate, flags].filter(Boolean).join('\n'),
+				style: `top:${top(startMinutes)};height:${Math.max(22, length * PX_PER_MINUTE - 2)}px`,
+				title: [summary, booking.services.map((s) => s.name).join(', '), booking.plate, booking.phone, flags].filter(Boolean).join('\n'),
 				onclick: () => openDetail(booking),
 			},
 			h('strong', {}, summary),
-			h('span', {}, [booking.services.map((s) => s.name).join(', '), booking.plate].filter(Boolean).join(' · ')),
+			h('span', {}, [booking.plate, booking.phone].filter(Boolean).join(' · ')),
+			h('span', {}, booking.services.map((s) => s.name).join(', ')),
 			flags && h('em', {}, flags),
 		);
 	}
@@ -331,6 +332,9 @@ function init() {
 	}
 
 	const closeButton = () => h('button', { type: 'button', class: 'button', onclick: () => dialog.close() }, 'Zavřít');
+
+	/** Údaje, které Provozovatel v detailu hledá nejčastěji: větší a tučně. */
+	const KEY_ROWS = new Set(['Zákazník', 'Telefon', 'SPZ']);
 
 	/** @param {Booking} booking */
 	function openDetail(booking) {
@@ -350,13 +354,15 @@ function init() {
 		const editable = config.can_manage && booking.status === 'CONFIRMED';
 		showDialog(
 			h('h2', { id: 'pnk-cal-dialog-title' }, `${shortTime(booking.time_start)}–${shortTime(booking.time_end)}, ${longDay(booking.date)}`),
-			h('dl', { class: 'pnk-cal__detail' }, ...rows.filter(([, value]) => value !== '').flatMap(([term, value]) => [h('dt', {}, term), h('dd', {}, value)])),
+			h('dl', { class: 'pnk-cal__detail' }, ...rows.filter(([, value]) => value !== '').flatMap(([term, value]) => [h('dt', {}, term), h('dd', { class: KEY_ROWS.has(term) ? 'pnk-cal__key' : undefined }, value)])),
 			h(
 				'p',
 				{ class: 'pnk-cal__actions' },
 				editable && h('button', { type: 'button', class: 'button button-primary', onclick: () => openForm(booking, { date: booking.date, time: booking.time_start }) }, 'Upravit'),
-				editable && h('button', { type: 'button', class: 'button button-link-delete', onclick: () => openCancel(booking) }, 'Zrušit rezervaci'),
 				closeButton(),
+				// Stranou od ostatních, ať se na ni nedá ukliknout. Ruší se až v dalším kroku.
+				editable &&
+					h('button', { type: 'button', class: 'button pnk-cal__cancel', onclick: () => openCancel(booking) }, h('span', { class: 'dashicons dashicons-trash', 'aria-hidden': 'true' }), 'Zrušit rezervaci'),
 			),
 		);
 	}
@@ -392,7 +398,8 @@ function init() {
 
 		const end = h('span', { class: 'pnk-cal__end' });
 		const error = h('p', { class: 'pnk-cal__form-error', role: 'alert' });
-		const leasingCompany = field('leasing_company', 'Leasingová společnost');
+		const leasingCompany = field('leasing_company', 'Uveďte název leasingové společnosti (např. Arval, Drivalia)');
+		leasingCompany.querySelector('label')?.classList.add('pnk-cal__important');
 		leasingCompany.hidden = !booking?.leasing;
 		const form = h(
 			'form',

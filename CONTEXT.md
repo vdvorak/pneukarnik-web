@@ -112,7 +112,7 @@ _Avoid_: newsletter, odběr, marketingové e‑maily, sdělení (tím je Oznáme
 - Provozovatel má jednu dílnu a obsluhuje **vždy jen jedno vozidlo najednou**.
 - Dvě **Rezervace** se nesmí časově překrývat (dílna je jedna).
 - **Rezervace** obsahuje jednu nebo více **Služeb**. Doba, po kterou zabírá dílnu, je součet jejich **Délek**.
-- **Leasingový zákazník** si v **Sezóně** může zarezervovat přezutí (sezónní Službu) jen s Termínem v leasingovém období Sezóny, např. na jaře od 1. 4., na podzim nejpozději do 31. 10. Ostatní Služby objednává bez omezení. Přezutí musí předem schválit leasingová společnost, to web jen připomene. Zda se data nevztahují spíš k vytvoření Rezervace, upřesní Provozovatel.
+- **Leasingový zákazník** si v **Sezóně** může zarezervovat přezutí (sezónní Službu) jen s Termínem v leasingovém období Sezóny, např. na jaře od 1. 4., na podzim nejpozději do 31. 10. Ostatní Služby objednává bez omezení. Přezutí musí předem schválit leasingová společnost. Web to nehlídá ani nepřipomíná, řeší se to mimo web. Zda se data nevztahují spíš k vytvoření Rezervace, upřesní Provozovatel.
 - **Zákazník** nemá účet. Každá rezervace nese jeho údaje samostatně (viz ADR 0002).
 
 ## Example dialogue

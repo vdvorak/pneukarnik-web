@@ -307,7 +307,8 @@ test('V Sezóně jde online i autoservis a leasingové přezutí až od leasingo
 		await expect(page.locator(`[data-date="${first}"]`)).toBeEnabled();
 		await expect(page.getByLabel('Kola mám uskladněná u vás')).toBeHidden();
 		await page.getByLabel('Vozidlo je na leasing').check();
-		await expect(page.getByText('Přezutí musí předem schválit leasingová společnost.')).toBeVisible();
+		await expect(page.getByLabel('Uveďte název leasingové společnosti (např. Arval, Drivalia)')).toBeVisible();
+		await expect(page.getByText(/musí předem schválit/)).toHaveCount(0);
 		await expect(page.locator(`[data-date="${first}"]`)).toBeEnabled(); // Leasingové období platí jen pro přezutí.
 
 		await page.getByLabel('Služba', { exact: true }).selectOption({ label: seasonalTitle });
@@ -320,7 +321,7 @@ test('V Sezóně jde online i autoservis a leasingové přezutí až od leasingo
 		await pickDay(page, leasingFrom);
 		await pickTime(page, '8:00');
 		await page.getByLabel('Kola mám uskladněná u vás').check();
-		await page.getByLabel('Leasingová společnost').fill('E2E Leasing');
+		await page.getByLabel(/Uveďte název leasingové společnosti/).fill('E2E Leasing');
 		await page.getByLabel('Jméno nebo firma').fill(customer.name);
 		await page.getByLabel('Telefon').fill(customer.phone);
 		await page.getByLabel('E‑mail', { exact: true }).fill(customer.email);
